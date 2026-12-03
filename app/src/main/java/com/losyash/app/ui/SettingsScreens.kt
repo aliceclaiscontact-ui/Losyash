@@ -42,80 +42,100 @@ fun SettingsScreen(
     onClear: () -> Unit
 ) {
     var showClearConfirmation by remember { mutableStateOf(false) }
-    val currencies = listOf("RUB", "USD", "EUR", "KZT", "BYN", "GBP")
     var showLanguagePicker by remember { mutableStateOf(false) }
+    var openedSection by remember { mutableStateOf<String?>(null) }
+    val currencies = listOf("RUB", "USD", "EUR", "KZT", "BYN", "GBP")
+    val locale = Locale.forLanguageTag(settings.languageTag)
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 26.dp),
-        verticalArrangement = Arrangement.spacedBy(26.dp)
+        verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
-        item { PageTitle("Настройки", colors) }
         item {
-            SettingsGroup("Оформление", colors) {
-                SettingsChoice("Светлая", "sun", settings.theme == THEME_LIGHT, colors) { onTheme(THEME_LIGHT) }
-                Hairline(colors, Modifier.padding(start = 16.dp))
-                SettingsChoice("Тёмная", "moon", settings.theme == THEME_DARK, colors) { onTheme(THEME_DARK) }
-                Hairline(colors, Modifier.padding(start = 16.dp))
-                SettingsChoice("Как в системе", "device", settings.theme == THEME_SYSTEM, colors) { onTheme(THEME_SYSTEM) }
+            if (openedSection == null) {
+                PageTitle("Настройки", colors)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.noRippleClickable { openedSection = null }.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LosyashGlyph("chevron", colors.blue, Modifier.size(22.dp))
+                    }
+                    Text(openedSection!!, color = colors.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
-        item {
-            Column {
-                SettingsSectionHeader("Региональные настройки", colors)
-                IosCard(colors, radius = 15.dp) {
+        if (openedSection == null) {
+            item {
+                SettingsGroup("Основные", colors) {
+                    SettingsAction("Оформление", "sun", colors) { openedSection = "Оформление" }
+                    Hairline(colors, Modifier.padding(start = 52.dp))
+                    SettingsAction("Валюта", "money", colors) { openedSection = "Валюта" }
+                    Hairline(colors, Modifier.padding(start = 52.dp))
+                    SettingsAction("Язык", "globe", colors) { openedSection = "Язык" }
+                    Hairline(colors, Modifier.padding(start = 52.dp))
+                    SettingsAction("Уведомления", "bell", colors) { openedSection = "Уведомления" }
+                }
+            }
+            item {
+                SettingsGroup("Данные", colors) {
+                    SettingsAction("Создать резервную копию", "download", colors) { onExport() }
+                    Hairline(colors, Modifier.padding(start = 54.dp))
+                    SettingsAction("Восстановить из копии", "upload", colors) { onImport() }
+                    Hairline(colors, Modifier.padding(start = 54.dp))
+                    SettingsAction("Очистить все данные", "trash", colors, tint = colors.red) { showClearConfirmation = true }
+                }
+            }
+        } else when (openedSection) {
+            "Оформление" -> item {
+                SettingsGroup("Внешний вид", colors) {
+                    SettingsChoice("Светлая", "sun", settings.theme == THEME_LIGHT, colors) { onTheme(THEME_LIGHT) }
+                    Hairline(colors, Modifier.padding(start = 16.dp))
+                    SettingsChoice("Тёмная", "moon", settings.theme == THEME_DARK, colors) { onTheme(THEME_DARK) }
+                    Hairline(colors, Modifier.padding(start = 16.dp))
+                    SettingsChoice("Как в системе", "device", settings.theme == THEME_SYSTEM, colors) { onTheme(THEME_SYSTEM) }
+                }
+            }
+            "Валюта" -> item {
+                SettingsGroup("Основная валюта", colors) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Валюта", color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                        Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            currencies.chunked(3).first().forEach { code -> CurrencyChip(code, settings.currency == code, colors) { onCurrency(code) } }
+                        currencies.chunked(3).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                row.forEach { code -> CurrencyChip(code, settings.currency == code, colors) { onCurrency(code) } }
+                            }
+                            Spacer(Modifier.height(9.dp))
                         }
-                        Spacer(Modifier.height(7.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            currencies.drop(3).forEach { code -> CurrencyChip(code, settings.currency == code, colors) { onCurrency(code) } }
-                        }
-                        Spacer(Modifier.height(10.dp))
                         Caption("Выбор валюты меняет обозначение суммы. Автоматической конвертации курса нет.", colors)
                     }
                 }
             }
-        }
-        item {
-            SettingsGroup("Уведомления", colors) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Напоминания о накоплениях", color = colors.text, fontSize = 16.sp)
-                        Caption("Ежедневное локальное напоминание в 20:00", colors)
+            "Уведомления" -> item {
+                SettingsGroup("Уведомления", colors) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Напоминания о накоплениях", color = colors.text, fontSize = 16.sp)
+                            Caption("Ежедневное локальное напоминание в 20:00", colors)
+                        }
+                        IosSwitch(settings.remindersEnabled, colors, onReminders)
                     }
-                    IosSwitch(checked = settings.remindersEnabled, colors = colors, onCheckedChange = onReminders)
-                }
-                Hairline(colors, Modifier.padding(start = 16.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Достижение цели", color = colors.text, fontSize = 16.sp)
-                        Caption("Уведомлять, когда копилка достигает 100%", colors)
+                    Hairline(colors, Modifier.padding(start = 16.dp))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Достижение цели", color = colors.text, fontSize = 16.sp)
+                            Caption("Уведомлять, когда копилка достигает 100%", colors)
+                        }
+                        IosSwitch(settings.goalNotificationsEnabled, colors, onGoalNotifications)
                     }
-                    IosSwitch(checked = settings.goalNotificationsEnabled, colors = colors, onCheckedChange = onGoalNotifications)
                 }
             }
-        }
-        item {
-            SettingsGroup("Данные", colors) {
-                SettingsAction("Создать резервную копию", "download", colors) { onExport() }
-                Hairline(colors, Modifier.padding(start = 54.dp))
-                SettingsAction("Восстановить из копии", "upload", colors) { onImport() }
-                Hairline(colors, Modifier.padding(start = 54.dp))
-                SettingsAction("Очистить все данные", "trash", colors, tint = colors.red) { showClearConfirmation = true }
-            }
-        }
-        item {
-            SettingsGroup("Язык", colors) {
-                SettingsAction(Locale.forLanguageTag(settings.languageTag).getDisplayName(Locale.forLanguageTag(settings.languageTag)).ifBlank { settings.languageTag }, "globe", colors) { showLanguagePicker = true }
+            "Язык" -> item {
+                SettingsGroup("Язык интерфейса", colors) {
+                    SettingsAction(locale.getDisplayName(locale).replaceFirstChar { it.uppercase(locale) }, "globe", colors) { showLanguagePicker = true }
+                }
             }
         }
     }
 
     if (showLanguagePicker) LanguagePickerDialog(settings.languageTag, colors, onDismiss = { showLanguagePicker = false }, onSelect = { onLanguage(it); showLanguagePicker = false })
-
     if (showClearConfirmation) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showClearConfirmation = false },
