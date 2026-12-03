@@ -49,7 +49,7 @@ fun SavingsScreen(
                 Box(
                     Modifier.size(42.dp).clip(CircleShape).background(colors.card).noRippleClickable(onCreateGoal),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.Add, contentDescription = "Новая копилка", tint = colors.blue) }
+                ) { LosyashGlyph("plus", colors.blue, Modifier.size(22.dp)) }
             }
         }
         item { BalanceOverview(snapshot, currency, colors, onDepositBalance, onSpendBalance) }
@@ -155,7 +155,7 @@ fun GoalCard(goal: GoalEntity, currency: String, colors: LosyashColors, onClick:
     IosCard(colors, radius = 17.dp, modifier = Modifier.noRippleClickable(onClick)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                Text(goal.emoji, fontSize = 24.sp)
+                GoalGlyph(goal.emoji, Color.White, Modifier.size(25.dp))
             }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
@@ -175,7 +175,7 @@ fun GoalCard(goal: GoalEntity, currency: String, colors: LosyashColors, onClick:
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Caption("Осталось ${formatMoney((goal.targetKopecks - goal.savedKopecks).coerceAtLeast(0L), currency)}", colors)
             Spacer(Modifier.weight(1f))
-            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
+            LosyashGlyph("chevron", colors.secondaryText, Modifier.size(18.dp))
         }
     }
 }
@@ -203,19 +203,19 @@ fun GoalDetailScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.ArrowBack, contentDescription = "Назад", tint = colors.blue, modifier = Modifier.size(24.dp).noRippleClickable(onBack))
+                    Row(Modifier.noRippleClickable(onBack), verticalAlignment = Alignment.CenterVertically) { LosyashGlyph("chevron", colors.blue, Modifier.size(18.dp)); Text("Назад", color = colors.blue, fontSize = 17.sp) }
                     Spacer(Modifier.width(10.dp))
                     Text("Копилка", color = colors.secondaryText, fontSize = 16.sp)
                 }
-                Icon(Icons.Outlined.Edit, contentDescription = "Редактировать", tint = colors.blue, modifier = Modifier.size(22.dp).noRippleClickable(onEdit))
+                LosyashGlyph("plus", colors.blue, Modifier.size(22.dp).noRippleClickable(onEdit))
                 Spacer(Modifier.width(18.dp))
-                Icon(Icons.Outlined.MoreVert, contentDescription = "Удалить", tint = colors.secondaryText, modifier = Modifier.size(22.dp).noRippleClickable(onDelete))
+                LosyashGlyph("settings", colors.secondaryText, Modifier.size(22.dp).noRippleClickable(onDelete))
             }
         }
         item {
             Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(68.dp).clip(RoundedCornerShape(20.dp)).background(accent.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                    Text(goal.emoji, fontSize = 35.sp)
+                    GoalGlyph(goal.emoji, Color.White, Modifier.size(42.dp))
                 }
                 Spacer(Modifier.height(13.dp))
                 Text(goal.name, color = colors.text, fontSize = 25.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
