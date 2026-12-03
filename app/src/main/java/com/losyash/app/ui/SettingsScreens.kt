@@ -40,8 +40,8 @@ fun SettingsScreen(
     val currencies = listOf("RUB", "USD", "EUR", "KZT", "BYN", "GBP")
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 26.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(26.dp)
     ) {
         item { PageTitle("Настройки", colors) }
         item {
@@ -147,7 +147,7 @@ private fun SettingsSectionHeader(title: String, colors: LosyashColors) {
 private fun SettingsGroup(title: String, colors: LosyashColors, content: @Composable () -> Unit) {
     Column {
         SettingsSectionHeader(title, colors)
-        IosCard(colors, radius = 15.dp) { content() }
+        IosCard(colors, radius = 12.dp) { content() }
     }
 }
 
@@ -189,7 +189,7 @@ private fun IosSwitch(checked: Boolean, colors: LosyashColors, onCheckedChange: 
     Box(
         Modifier.size(width = 51.dp, height = 31.dp)
             .clip(CircleShape)
-            .background(if (checked) colors.green else if (colors.isDark) Color(0xFF39393D) else Color(0xFFE5E5EA))
+            .background(if (checked) colors.green else if (colors.isDark) Color(0x5C787880) else Color(0x29787880))
             .noRippleClickable { onCheckedChange(!checked) }
             .padding(2.dp),
         contentAlignment = Alignment.CenterStart
