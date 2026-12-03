@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import com.losyash.app.data.*
 import com.losyash.app.ui.theme.LosyashColors
 
@@ -31,12 +32,14 @@ fun SettingsScreen(
     onCurrency: (String) -> Unit,
     onReminders: (Boolean) -> Unit,
     onGoalNotifications: (Boolean) -> Unit,
+    onLanguage: (String) -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onClear: () -> Unit
 ) {
     var showClearConfirmation by remember { mutableStateOf(false) }
     val currencies = listOf("RUB", "USD", "EUR", "KZT", "BYN", "GBP")
+    var showLanguagePicker by remember { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 26.dp),
@@ -101,22 +104,13 @@ fun SettingsScreen(
             }
         }
         item {
-            SettingsGroup("О приложении", colors) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(colors.blue.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                        LosyashGlyph("target", Color.White, Modifier.size(24.dp))
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Losyash", color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                        Caption("Локальный менеджер накоплений", colors)
-                    }
-                    Text("1.0", color = colors.secondaryText, fontSize = 14.sp)
-                }
+            SettingsGroup("Язык", colors) {
+                SettingsAction(Locale.forLanguageTag(settings.languageTag).getDisplayName(Locale.forLanguageTag(settings.languageTag)).ifBlank { settings.languageTag }, "globe", colors) { showLanguagePicker = true }
             }
-            Text("Все финансовые данные хранятся только на этом устройстве.", color = colors.secondaryText, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp))
         }
     }
+
+    if (showLanguagePicker) LanguagePickerDialog(settings.languageTag, colors, onDismiss = { showLanguagePicker = false }, onSelect = { onLanguage(it); showLanguagePicker = false })
 
     if (showClearConfirmation) {
         androidx.compose.material3.AlertDialog(

@@ -7,6 +7,10 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import android.graphics.BitmapFactory
+import java.io.ByteArrayOutputStream
+import android.util.Base64
+import java.util.Locale
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -158,9 +162,11 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
     var selectedGoalId by remember { mutableStateOf<Long?>(null) }
     var sheetRoute by remember { mutableStateOf<SheetRoute?>(null) }
     var deleteCandidate by remember { mutableStateOf<GoalEntity?>(null) }
-    BackHandler(enabled = selectedGoalId != null) { selectedGoalId = null }
+    BackHandler(enabled = selectedGoalId != null || tab != MainTab.SAVINGS) {
+        if (selectedGoalId != null) selectedGoalId = null else tab = MainTab.SAVINGS
+    }
 
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) {
             runCatching {
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(viewModel.backupJson()) }
@@ -195,6 +201,16 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
         }
     }
 
+    var pickedPhotoBase64 by remember { mutableStateOf<String?>(null) }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) runCatching {
+            val source = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: error("Не удалось открыть изображение")
+            val scale = minOf(1f, 1400f / maxOf(source.width, source.height).toFloat())
+            val bitmap = if (scale < 1f) BitmapFactory.createScaledBitmap(source, (source.width * scale).toInt(), (source.height * scale).toInt(), true) else source
+            ByteArrayOutputStream().use { output -> bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 84, output); Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP) }
+        }.onSuccess { pickedPhotoBase64 = it }.onFailure { Toast.makeText(context, it.message ?: "Не удалось загрузить фото", Toast.LENGTH_LONG).show() }
+    }
+
     LosyashTheme(dark = dark) { colors ->
         LaunchedEffect(settings.remindersEnabled) {
             if (settings.remindersEnabled) LocalReminderScheduler.schedule(context)
@@ -202,7 +218,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
         }
         Box(Modifier.fillMaxSize().background(colors.background)) {
             if (!settings.welcomeCompleted) {
-                WelcomeScreen(colors = colors, onStart = viewModel::completeWelcome)
+                WelcomeScreen(settings = settings, colors = colors, onLanguage = viewModel::setLanguageTag, onTheme = viewModel::setTheme, onCurrency = viewModel::setCurrency, onStart = viewModel::completeWelcome)
             } else {
                 val selectedGoal = uiState.snapshot.goals.firstOrNull { it.id == selectedGoalId }
                 Column(Modifier.fillMaxSize()) {
@@ -219,11 +235,11 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                                 val push = spring<IntOffset>(dampingRatio = 0.825f, stiffness = Spring.StiffnessMediumLow)
                                 when {
                                     initialState.first == null && targetState.first != null ->
-                                        (slideInHorizontally(initialOffsetX = { it }, animationSpec = push) + fadeIn(tween(180))) togetherWith
-                                            (slideOutHorizontally(targetOffsetX = { -it / 3 }, animationSpec = push) + fadeOut(tween(160)))
+                                        (slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeIn(tween(220))) togetherWith
+                                            (slideOutHorizontally(targetOffsetX = { -it / 4 }, animationSpec = tween(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeOut(tween(200)))
                                     initialState.first != null && targetState.first == null ->
-                                        (slideInHorizontally(initialOffsetX = { -it / 3 }, animationSpec = push) + fadeIn(tween(180))) togetherWith
-                                            (slideOutHorizontally(targetOffsetX = { it }, animationSpec = push) + fadeOut(tween(160)))
+                                        (slideInHorizontally(initialOffsetX = { -it / 4 }, animationSpec = tween(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeIn(tween(220))) togetherWith
+                                            (slideOutHorizontally(targetOffsetX = { it }, animationSpec = tween(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeOut(tween(200)))
                                     else -> fadeIn(tween(150)) togetherWith fadeOut(tween(120))
                                 }
                             },
@@ -260,6 +276,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                                         colors = colors,
                                         onTheme = viewModel::setTheme,
                                         onCurrency = viewModel::setCurrency,
+                                        onLanguage = viewModel::setLanguageTag,
                                         onReminders = { enabled ->
                                             if (!enabled) {
                                                 viewModel.setReminders(false)
@@ -277,8 +294,8 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                                                 goalNotificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                             } else viewModel.setGoalNotifications(true)
                                         },
-                                        onExport = { exportLauncher.launch("Losyash-backup-${dateStamp()}.json") },
-                                        onImport = { importLauncher.launch(arrayOf("application/json", "text/json", "text/plain")) },
+                                        onExport = { exportLauncher.launch("Losyash-${dateStamp()}.losibkup") },
+                                        onImport = { importLauncher.launch(arrayOf("application/octet-stream", "application/json", "text/json", "text/plain", "*/*")) },
                                         onClear = { deleteCandidate = null; sheetRoute = null; viewModel.clearAllData() }
                                     )
                                 }
@@ -313,9 +330,11 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                         SheetRoute.CreateGoal -> GoalFormSheet(
                             colors = colors,
                             currency = settings.currency,
+                            initialPhotoBase64 = pickedPhotoBase64,
+                            onPickPhoto = { photoPicker.launch(arrayOf("image/*")) },
                             onCancel = { sheetRoute = null },
-                            onSave = { name, emoji, color, target ->
-                                viewModel.createGoal(name, emoji, color, target)
+                            onSave = { name, emoji, color, target, photo ->
+                                viewModel.createGoal(name, emoji, color, target, photo)
                                 sheetRoute = null
                             }
                         )
@@ -323,9 +342,11 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                             existing = route.goal,
                             colors = colors,
                             currency = settings.currency,
+                            initialPhotoBase64 = route.goal.photoBase64,
+                            onPickPhoto = { photoPicker.launch(arrayOf("image/*")) },
                             onCancel = { sheetRoute = null },
-                            onSave = { name, emoji, color, target ->
-                                viewModel.updateGoal(route.goal.id, name, emoji, color, target)
+                            onSave = { name, emoji, color, target, photo ->
+                                viewModel.updateGoal(route.goal.id, name, emoji, color, target, photo)
                                 sheetRoute = null
                             }
                         )

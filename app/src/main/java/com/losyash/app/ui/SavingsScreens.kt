@@ -210,9 +210,9 @@ fun GoalDetailScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.noRippleClickable(onBack), verticalAlignment = Alignment.CenterVertically) { LosyashGlyph("chevron", colors.blue, Modifier.size(18.dp)); Text("Назад", color = colors.blue, fontSize = 17.sp) }
-                    Spacer(Modifier.width(10.dp))
-                    Text("Копилка", color = colors.secondaryText, fontSize = 16.sp)
+                    Row(Modifier.noRippleClickable(onBack), verticalAlignment = Alignment.CenterVertically) { LosyashGlyph("chevron", colors.blue, Modifier.size(22.dp)) }
+                    Spacer(Modifier.width(12.dp))
+                    Text("Копилка", color = colors.secondaryText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 }
                 LosyashGlyph("edit", colors.blue, Modifier.size(22.dp).noRippleClickable(onEdit))
                 Spacer(Modifier.width(18.dp))

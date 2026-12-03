@@ -347,6 +347,7 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
             "key" -> { circle(8f,10f,5f); line(13f,10f,22f,10f); line(18f,10f,18f,14f); line(21f,10f,21f,13f) }
             "monitor" -> { rect(3f,3f,21f,17f,2f); line(12f,17f,12f,21f); line(8f,21f,16f,21f) }
             "tablet" -> { rect(4f,2f,20f,22f,2f); circle(12f,19f,.5f) }
+            "globe" -> { circle(12f,12f,9f); line(3f,12f,21f,12f); drawArc(tint,0f,180f,false,Offset(7f*u,3f*u),Size(10f*u,18f*u),style=stroke); drawArc(tint,180f,180f,false,Offset(7f*u,3f*u),Size(10f*u,18f*u),style=stroke) }
             "plane" -> { line(3f,13f,21f,5f); line(21f,5f,16f,20f); line(16f,20f,11f,14f); line(11f,14f,3f,13f); line(11f,14f,21f,5f) }
             "gift" -> { rect(4f,10f,20f,21f,1f); rect(3f,7f,21f,11f,1f); line(12f,7f,12f,21f); circle(9f,5f,2.5f); circle(15f,5f,2.5f) }
             else -> { circle(12f,12f,8f); line(8f,12f,16f,12f); line(12f,8f,12f,16f) }
