@@ -250,19 +250,12 @@ fun Hairline(colors: LosyashColors, modifier: Modifier = Modifier) {
 
 fun formatMoney(kopecks: Long, currencyCode: String = "RUB"): String {
     val amount = java.math.BigDecimal.valueOf(kopecks, 2)
-    if (currencyCode == "RUB") {
-        val number = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
-            maximumFractionDigits = 2
-            minimumFractionDigits = if (kopecks % 100L == 0L) 0 else 2
-        }.format(amount)
-        return "$number РУБ"
-    }
-    val safeCode = runCatching { Currency.getInstance(currencyCode) }.getOrElse { Currency.getInstance("USD") }
-    return NumberFormat.getCurrencyInstance(Locale.getDefault()).apply {
-        currency = safeCode
+    val number = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
         maximumFractionDigits = 2
         minimumFractionDigits = if (kopecks % 100L == 0L) 0 else 2
     }.format(amount)
+    val code = runCatching { Currency.getInstance(currencyCode).currencyCode }.getOrElse { currencyCode.uppercase(Locale.ROOT) }
+    return "$number $code"
 }
 
 fun formatNumber(value: Long): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(value)
@@ -275,10 +268,9 @@ fun TinyTag(text: String, color: Color, modifier: Modifier = Modifier) {
         modifier = modifier
             .clip(CircleShape)
             .background(color.copy(alpha = 0.13f))
-            .widthIn(max = 168.dp)
             .padding(horizontal = 8.dp, vertical = 5.dp)
     ) {
-        Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
     }
 }
 
