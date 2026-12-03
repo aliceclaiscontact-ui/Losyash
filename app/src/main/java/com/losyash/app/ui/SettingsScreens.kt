@@ -1,6 +1,8 @@
 package com.losyash.app.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -182,7 +184,7 @@ private fun SettingsAction(title: String, icon: String, colors: LosyashColors, t
 
 @Composable
 private fun IosSwitch(checked: Boolean, colors: LosyashColors, onCheckedChange: (Boolean) -> Unit) {
-    val progress by animateFloatAsState(if (checked) 1f else 0f, label = "switch")
+    val progress by animateFloatAsState(if (checked) 1f else 0f, animationSpec = spring(dampingRatio = 0.825f, stiffness = Spring.StiffnessMediumLow), label = "switch")
     Box(
         Modifier.size(width = 51.dp, height = 31.dp)
             .clip(CircleShape)
