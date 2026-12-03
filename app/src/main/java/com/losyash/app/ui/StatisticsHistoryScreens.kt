@@ -150,42 +150,49 @@ private fun SavingsChart(operations: List<MoneyOperationEntity>, period: StatsPe
         StatsPeriod.MONTH -> 6
         StatsPeriod.YEAR -> 12
     }
-    val values = List(buckets) { index ->
-        val startAt = start + ((now - start) * index / buckets)
-        val endAt = start + ((now - start) * (index + 1) / buckets)
-        operations.filter { it.createdAt in startAt until endAt }.sumOf { op ->
+    val deltas = List(buckets) { index ->
+        val from = start + ((now - start) * index / buckets)
+        val until = start + ((now - start) * (index + 1) / buckets)
+        operations.asSequence().filter { it.createdAt in from until until }.sumOf { op ->
             when (op.kind) {
-                GOAL_DEPOSIT -> op.amountKopecks
-                GOAL_WITHDRAW_RETURN, GOAL_WITHDRAW_SPEND, GOAL_DELETED -> -op.amountKopecks
-                GOAL_TRANSFER, GOAL_TRANSFER_IN -> 0L
+                GOAL_DEPOSIT, GOAL_TRANSFER_IN -> op.amountKopecks
+                GOAL_WITHDRAW_RETURN, GOAL_WITHDRAW_SPEND, GOAL_TRANSFER, GOAL_DELETED -> -op.amountKopecks
                 else -> 0L
             }
         }
     }
-    val maxAbs = (values.maxOfOrNull { kotlin.math.abs(it) } ?: 0L).coerceAtLeast(1L).toFloat()
-    Canvas(Modifier.fillMaxWidth().height(145.dp)) {
+    var running = 0L
+    val values = deltas.map { delta -> running = (running + delta).coerceAtLeast(0L); running }
+    val maxValue = (values.maxOrNull() ?: 0L).coerceAtLeast(1L).toFloat()
+    Canvas(Modifier.fillMaxWidth().height(132.dp)) {
+        repeat(3) { line ->
+            val y = size.height * (line + 1) / 4f
+            drawLine(
+                color = colors.separator.copy(alpha = 0.7f),
+                start = androidx.compose.ui.geometry.Offset(0f, y),
+                end = androidx.compose.ui.geometry.Offset(size.width, y),
+                strokeWidth = 0.7.dp.toPx()
+            )
+        }
         val gap = 7.dp.toPx()
-        val barWidth = (size.width - gap * (buckets - 1)) / buckets
-        val zeroY = size.height * 0.53f
-        drawLine(colors.separator, androidx.compose.ui.geometry.Offset(0f, zeroY), androidx.compose.ui.geometry.Offset(size.width, zeroY), strokeWidth = 1.dp.toPx())
-        values.forEachIndexed { index, raw ->
-            val height = (kotlin.math.abs(raw).toFloat() / maxAbs) * (size.height * 0.43f)
+        val barWidth = ((size.width - gap * (buckets - 1)) / buckets).coerceAtLeast(2.dp.toPx())
+        values.forEachIndexed { index, value ->
+            val barHeight = (value / maxValue) * (size.height * 0.86f)
             val x = index * (barWidth + gap)
-            val y = if (raw >= 0L) zeroY - height else zeroY
             drawRoundRect(
-                color = when {
-                    raw < 0L -> colors.red.copy(alpha = if (index == values.lastIndex) 0.95f else 0.62f)
-                    index == values.lastIndex -> colors.blue
-                    else -> colors.blue.copy(alpha = 0.58f)
-                },
-                topLeft = androidx.compose.ui.geometry.Offset(x, y),
-                size = androidx.compose.ui.geometry.Size(barWidth, height.coerceAtLeast(3.dp.toPx())),
+                color = colors.blue.copy(alpha = if (index == values.lastIndex) 1f else 0.58f),
+                topLeft = androidx.compose.ui.geometry.Offset(x, size.height - barHeight.coerceAtLeast(2.dp.toPx())),
+                size = androidx.compose.ui.geometry.Size(barWidth, barHeight.coerceAtLeast(2.dp.toPx())),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(5.dp.toPx())
             )
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Caption(when (period) { StatsPeriod.WEEK -> "7 дней назад"; StatsPeriod.MONTH -> "Начало периода"; StatsPeriod.YEAR -> "12 месяцев назад" }, colors)
+        Caption(when (period) {
+            StatsPeriod.WEEK -> "7 дней назад"
+            StatsPeriod.MONTH -> "Начало периода"
+            StatsPeriod.YEAR -> "12 месяцев назад"
+        }, colors)
         Caption("Сейчас", colors)
     }
 }
