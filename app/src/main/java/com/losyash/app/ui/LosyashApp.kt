@@ -236,7 +236,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                             targetState = selectedGoal to tab,
                             modifier = Modifier.fillMaxSize().clipToBounds().background(colors.background),
                             transitionSpec = {
-                                val push = spring<Float>(dampingRatio = 0.825f, stiffness = Spring.StiffnessMediumLow)
+                                val push = spring<Int>(dampingRatio = 0.825f, stiffness = Spring.StiffnessMediumLow)
                                 when {
                                     initialState.first == null && targetState.first != null ->
                                         (slideInHorizontally(initialOffsetX = { it }, animationSpec = push) + fadeIn(tween(180))) togetherWith
@@ -433,7 +433,7 @@ fun WelcomeScreen(colors: LosyashColors, onStart: () -> Unit) {
                 .background(colors.card),
             contentAlignment = Alignment.Center
         ) {
-            Text("🐷", fontSize = 112.sp)
+            LosyashGlyph("target", colors.blue, Modifier.size(112.dp))
         }
         Spacer(Modifier.height(38.dp))
         Text("Losyash", color = colors.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
