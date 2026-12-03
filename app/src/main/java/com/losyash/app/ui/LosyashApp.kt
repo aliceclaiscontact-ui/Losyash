@@ -489,7 +489,7 @@ fun WelcomeScreen(
 
 @Composable
 fun BottomNavigation(tab: MainTab, onSelect: (MainTab) -> Unit, colors: LosyashColors) {
-    Column(Modifier.fillMaxWidth().background(colors.card).navigationBarsPadding()) {
+    Column(Modifier.fillMaxWidth().background(colors.card).navigationBarsPadding().padding(bottom = 8.dp)) {
         Hairline(colors)
         Row(
             Modifier.fillMaxWidth().height(49.dp).padding(horizontal = 8.dp),
