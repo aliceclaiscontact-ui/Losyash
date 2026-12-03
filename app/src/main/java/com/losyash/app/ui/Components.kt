@@ -327,6 +327,14 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
             "device" -> { rect(6f,2f,18f,22f,2f); line(10f,18f,14f,18f) }
             "target" -> { circle(12f,12f,9f); circle(12f,12f,5f); circle(12f,12f,1f) }
             "phone" -> { rect(6f,2f,18f,22f,2f); line(10f,18f,14f,18f) }
+            "laptop" -> { rect(5f,3f,19f,17f,1.5f); line(2f,21f,22f,21f); line(5f,17f,2f,21f); line(19f,17f,22f,21f) }
+            "headphones" -> { drawArc(tint, 180f, 180f, false, Offset(4f*u,2f*u), Size(16f*u,18f*u), style=stroke); rect(3f,12f,7f,19f,1.5f); rect(17f,12f,21f,19f,1.5f) }
+            "home" -> { line(3f,11f,12f,3f); line(12f,3f,21f,11f); line(5f,10f,5f,21f); line(19f,10f,19f,21f); line(5f,21f,19f,21f); rect(10f,14f,14f,21f,1f) }
+            "car" -> { line(3f,15f,5f,9f); line(5f,9f,18f,9f); line(18f,9f,21f,15f); line(3f,15f,3f,19f); line(3f,19f,21f,19f); line(21f,19f,21f,15f); circle(7f,19f,2f); circle(17f,19f,2f) }
+            "shoe" -> { line(3f,15f,8f,15f); line(8f,15f,11f,9f); line(11f,9f,14f,14f); line(14f,14f,21f,16f); line(21f,16f,21f,20f); line(21f,20f,4f,20f); line(4f,20f,3f,15f) }
+            "gamepad" -> { rect(3f,7f,21f,18f,5f); line(8f,10f,8f,15f); line(5.5f,12.5f,10.5f,12.5f); circle(16f,11f,1f); circle(18.5f,14f,1f) }
+            "camera" -> { rect(3f,7f,21f,20f,2f); line(8f,7f,10f,4f); line(10f,4f,15f,4f); line(15f,4f,17f,7f); circle(12f,13.5f,4f) }
+            "pig" -> { circle(12f,13f,8f); circle(8f,6f,2.5f); circle(16f,6f,2.5f); rect(7f,12f,17f,17f,2.5f); circle(10f,14.5f,.5f); circle(14f,14.5f,.5f) }
             "plane" -> { line(3f,13f,21f,5f); line(21f,5f,16f,20f); line(16f,20f,11f,14f); line(11f,14f,3f,13f); line(11f,14f,21f,5f) }
             "gift" -> { rect(4f,10f,20f,21f,1f); rect(3f,7f,21f,11f,1f); line(12f,7f,12f,21f); circle(9f,5f,2.5f); circle(15f,5f,2.5f) }
             else -> { circle(12f,12f,8f); line(8f,12f,16f,12f); line(12f,8f,12f,16f) }
@@ -338,10 +346,17 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
 fun GoalGlyph(legacyKey: String, tint: Color, modifier: Modifier = Modifier) {
     val name = when (legacyKey) {
         "🎯" -> "target"
-        "📱", "💻" -> "phone"
+        "📱" -> "phone"
+        "💻" -> "laptop"
         "✈️" -> "plane"
-        "🎁", "🐷" -> "gift"
-        "🚗", "👟", "🎧", "🏠", "🎮", "📷" -> "wallet"
+        "👟" -> "shoe"
+        "🎧" -> "headphones"
+        "🏠" -> "home"
+        "🚗" -> "car"
+        "🎮" -> "gamepad"
+        "🎁" -> "gift"
+        "📷" -> "camera"
+        "🐷" -> "pig"
         else -> "target"
     }
     LosyashGlyph(name, tint, modifier)
