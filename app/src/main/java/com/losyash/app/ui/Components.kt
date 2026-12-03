@@ -315,3 +315,16 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
         }
     }
 }
+
+@Composable
+fun GoalGlyph(legacyKey: String, tint: Color, modifier: Modifier = Modifier) {
+    val name = when (legacyKey) {
+        "🎯" -> "target"
+        "📱", "💻" -> "phone"
+        "✈️" -> "plane"
+        "🎁", "🐷" -> "gift"
+        "🚗", "👟", "🎧", "🏠", "🎮", "📷" -> "wallet"
+        else -> "target"
+    }
+    LosyashGlyph(name, tint, modifier)
+}
