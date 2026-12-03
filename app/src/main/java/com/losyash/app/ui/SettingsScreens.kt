@@ -194,13 +194,11 @@ private fun IosSwitch(checked: Boolean, colors: LosyashColors, onCheckedChange: 
         contentAlignment = Alignment.CenterStart
     ) {
         Box(
-            Modifier.size(27.dp)
-                .offsetCompat(x = (progress * 20f).dp)
+            Modifier.offset(x = (progress * 20f).dp)
+                .size(27.dp)
                 .clip(CircleShape)
                 .background(Color.White)
                 .border(0.5.dp, Color.Black.copy(alpha = 0.07f), CircleShape)
         )
     }
 }
-
-private fun Modifier.offsetCompat(x: androidx.compose.ui.unit.Dp): Modifier = this.then(Modifier.padding(start = x))
