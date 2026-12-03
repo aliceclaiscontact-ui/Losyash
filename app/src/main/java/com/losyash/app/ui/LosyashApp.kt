@@ -102,6 +102,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -236,7 +237,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                             targetState = selectedGoal to tab,
                             modifier = Modifier.fillMaxSize().clipToBounds().background(colors.background),
                             transitionSpec = {
-                                val push = spring<Int>(dampingRatio = 0.825f, stiffness = Spring.StiffnessMediumLow)
+                                val push = spring<IntOffset>(dampingRatio = 0.825f, stiffness = Spring.StiffnessMediumLow)
                                 when {
                                     initialState.first == null && targetState.first != null ->
                                         (slideInHorizontally(initialOffsetX = { it }, animationSpec = push) + fadeIn(tween(180))) togetherWith
