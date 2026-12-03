@@ -247,14 +247,14 @@ fun Hairline(colors: LosyashColors, modifier: Modifier = Modifier) {
 
 fun formatMoney(kopecks: Long, currencyCode: String = "RUB"): String {
     val safeCode = runCatching { Currency.getInstance(currencyCode) }.getOrElse { Currency.getInstance("RUB") }
-    val format = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("ru-RU"))
+    val format = NumberFormat.getCurrencyInstance(Locale.getDefault())
     format.currency = safeCode
     format.maximumFractionDigits = 2
     format.minimumFractionDigits = if (kopecks % 100L == 0L) 0 else 2
     return format.format(java.math.BigDecimal.valueOf(kopecks, 2))
 }
 
-fun formatNumber(value: Long): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag("ru-RU")).format(value)
+fun formatNumber(value: Long): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(value)
 
 fun progressOf(saved: Long, target: Long): Float = if (target <= 0L) 0f else (saved.toDouble() / target.toDouble()).toFloat().coerceIn(0f, 1f)
 

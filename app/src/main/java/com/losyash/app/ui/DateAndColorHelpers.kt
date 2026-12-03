@@ -7,7 +7,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-fun formatDate(createdAt: Long): String = SimpleDateFormat("d MMMM yyyy", Locale("ru")).format(Date(createdAt))
+fun formatDate(createdAt: Long): String = SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date(createdAt))
 
 fun formatDateTime(createdAt: Long): String = SimpleDateFormat("d MMM yyyy, HH:mm", Locale("ru")).format(Date(createdAt))
 
@@ -25,7 +25,7 @@ fun startOfMonthMillis(): Long = Calendar.getInstance().apply {
     set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 
-fun dayKey(createdAt: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(createdAt))
+fun dayKey(createdAt: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(createdAt))
 
 fun dayLabel(createdAt: Long): String {
     val date = Calendar.getInstance().apply { timeInMillis = createdAt }

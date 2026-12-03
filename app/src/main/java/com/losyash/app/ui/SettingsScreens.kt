@@ -153,7 +153,7 @@ private fun SettingsGroup(title: String, colors: LosyashColors, content: @Compos
 }
 
 @Composable
-private fun SettingsChoice(title: String, icon: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
+fun SettingsChoice(title: String, icon: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
         LosyashGlyph(icon, colors.secondaryText, Modifier.size(21.dp))
         Spacer(Modifier.width(12.dp))
@@ -163,7 +163,7 @@ private fun SettingsChoice(title: String, icon: String, selected: Boolean, color
 }
 
 @Composable
-private fun CurrencyChip(code: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
+fun CurrencyChip(code: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
     Box(
         Modifier.clip(CircleShape)
             .background(if (selected) colors.blue else colors.secondaryCard)

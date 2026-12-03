@@ -35,6 +35,7 @@ fun GoalFormSheet(
     var name by remember(existing?.id) { mutableStateOf(existing?.name.orEmpty()) }
     var emoji by remember(existing?.id) { mutableStateOf(existing?.emoji?.let { key -> when(key) { "🎯"->"target"; "📱"->"phone"; "💻"->"laptop"; "✈️"->"plane"; "👟"->"shoe"; "🎧"->"headphones"; "🏠"->"home"; "🚗"->"car"; "🎮"->"gamepad"; "🎁"->"gift"; "📷"->"camera"; "🐷"->"pig"; else->key } } ?: "target") }
     var photoBase64 by remember(existing?.id) { mutableStateOf(initialPhotoBase64) }
+    LaunchedEffect(initialPhotoBase64) { photoBase64 = initialPhotoBase64 }
     var expandedIcons by remember { mutableStateOf(false) }
     var colorHex by remember(existing?.id) { mutableStateOf(existing?.colorHex ?: "#007AFF") }
     var target by remember(existing?.id) {

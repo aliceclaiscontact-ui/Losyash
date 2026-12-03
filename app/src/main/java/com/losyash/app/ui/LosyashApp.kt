@@ -147,6 +147,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
     }
 
     SideEffect {
+        Locale.setDefault(Locale.forLanguageTag(settings.languageTag))
         val activity = view.context.findActivity()
         activity?.window?.let { window ->
             window.statusBarColor = if (dark) android.graphics.Color.BLACK else android.graphics.Color.rgb(242, 242, 247)
@@ -264,7 +265,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                                         snapshot = uiState.snapshot,
                                         currency = settings.currency,
                                         colors = colors,
-                                        onCreateGoal = { sheetRoute = SheetRoute.CreateGoal },
+                                        onCreateGoal = { pickedPhotoBase64 = null; sheetRoute = SheetRoute.CreateGoal },
                                         onOpenGoal = { selectedGoalId = it },
                                         onDepositBalance = { sheetRoute = SheetRoute.Money(MoneySheetKind.BalanceDeposit) },
                                         onSpendBalance = { sheetRoute = SheetRoute.Money(MoneySheetKind.BalanceExpense) }
@@ -335,6 +336,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                             onCancel = { sheetRoute = null },
                             onSave = { name, emoji, color, target, photo ->
                                 viewModel.createGoal(name, emoji, color, target, photo)
+                                pickedPhotoBase64 = null
                                 sheetRoute = null
                             }
                         )
@@ -342,11 +344,12 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                             existing = route.goal,
                             colors = colors,
                             currency = settings.currency,
-                            initialPhotoBase64 = route.goal.photoBase64,
+                            initialPhotoBase64 = pickedPhotoBase64 ?: route.goal.photoBase64,
                             onPickPhoto = { photoPicker.launch(arrayOf("image/*")) },
                             onCancel = { sheetRoute = null },
                             onSave = { name, emoji, color, target, photo ->
                                 viewModel.updateGoal(route.goal.id, name, emoji, color, target, photo)
+                                pickedPhotoBase64 = null
                                 sheetRoute = null
                             }
                         )
