@@ -100,7 +100,7 @@ private fun EmojiChoice(emoji: String, selected: Boolean, colors: LosyashColors,
             .then(if (selected) Modifier.border(1.5.dp, colors.blue, RoundedCornerShape(12.dp)) else Modifier)
             .noRippleClickable(onClick),
         contentAlignment = Alignment.Center
-    ) { Text(emoji, fontSize = 22.sp) }
+    ) { GoalGlyph(emoji, if (selected) colors.blue else colors.secondaryText, Modifier.size(23.dp)) }
 }
 
 @Composable
@@ -151,7 +151,7 @@ fun MoneySheet(
         }
         targetGoal?.let {
             Spacer(Modifier.height(5.dp))
-            Text("${it.emoji}  ${it.name}", color = colors.secondaryText, fontSize = 14.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) { GoalGlyph(it.emoji, colors.secondaryText, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(it.name, color = colors.secondaryText, fontSize = 14.sp) }
         }
         Spacer(Modifier.height(18.dp))
         Text(formatMoney(amount, currency), color = colors.text, fontSize = 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -187,7 +187,7 @@ fun MoneySheet(
                             .padding(9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(goal.emoji, fontSize = 20.sp)
+                        GoalGlyph(goal.emoji, colors.secondaryText, Modifier.size(21.dp))
                         Spacer(Modifier.width(9.dp))
                         Text(goal.name, color = colors.text, fontSize = 15.sp, modifier = Modifier.weight(1f))
                         if (destinationId == goal.id) Icon(Icons.Outlined.Check, null, tint = colors.blue, modifier = Modifier.size(18.dp))
