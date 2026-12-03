@@ -63,7 +63,7 @@ fun SavingsScreen(
             item {
                 IosCard(colors, radius = 20.dp) {
                     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🎯", fontSize = 42.sp)
+                        LosyashGlyph("target", colors.secondaryText, Modifier.size(64.dp))
                         Spacer(Modifier.height(12.dp))
                         Text("Пока здесь пусто", color = colors.text, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))
@@ -207,9 +207,9 @@ fun GoalDetailScreen(
                     Spacer(Modifier.width(10.dp))
                     Text("Копилка", color = colors.secondaryText, fontSize = 16.sp)
                 }
-                LosyashGlyph("plus", colors.blue, Modifier.size(22.dp).noRippleClickable(onEdit))
+                LosyashGlyph("edit", colors.blue, Modifier.size(22.dp).noRippleClickable(onEdit))
                 Spacer(Modifier.width(18.dp))
-                LosyashGlyph("settings", colors.secondaryText, Modifier.size(22.dp).noRippleClickable(onDelete))
+                LosyashGlyph("more", colors.secondaryText, Modifier.size(22.dp).noRippleClickable(onDelete))
             }
         }
         item {
