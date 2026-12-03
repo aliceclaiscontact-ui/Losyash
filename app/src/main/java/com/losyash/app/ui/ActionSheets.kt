@@ -73,7 +73,7 @@ fun GoalFormSheet(
                             .noRippleClickable { colorHex = hex },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (colorHex == hex) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        if (colorHex == hex) LosyashGlyph("check", Color.White, Modifier.size(18.dp))
                     }
                 }
             }
@@ -147,7 +147,7 @@ fun MoneySheet(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = colors.text, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Icon(Icons.Outlined.Close, contentDescription = "Закрыть", tint = colors.secondaryText, modifier = Modifier.size(22.dp).noRippleClickable(onCancel))
+            LosyashGlyph("close", colors.secondaryText, Modifier.size(22.dp).noRippleClickable(onCancel))
         }
         targetGoal?.let {
             Spacer(Modifier.height(5.dp))
@@ -190,7 +190,7 @@ fun MoneySheet(
                         GoalGlyph(goal.emoji, colors.secondaryText, Modifier.size(21.dp))
                         Spacer(Modifier.width(9.dp))
                         Text(goal.name, color = colors.text, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                        if (destinationId == goal.id) Icon(Icons.Outlined.Check, null, tint = colors.blue, modifier = Modifier.size(18.dp))
+                        if (destinationId == goal.id) LosyashGlyph("check", colors.blue, Modifier.size(18.dp))
                     }
                 }
                 if (snapshot.goals.size <= 1) Caption("Сначала создай ещё одну копилку", colors, Modifier.padding(top = 5.dp))
