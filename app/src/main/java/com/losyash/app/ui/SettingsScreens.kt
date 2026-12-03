@@ -66,7 +66,8 @@ fun SettingsScreen(
         }
         if (openedSection == null) {
             item {
-                SettingsGroup("Основные", colors) {
+                SettingsSectionHeader("Основные", colors)
+                IosCard(colors, radius = 12.dp) {
                     SettingsAction("Оформление", "sun", colors) { openedSection = "Оформление" }
                     Hairline(colors, Modifier.padding(start = 52.dp))
                     SettingsAction("Валюта", "money", colors) { openedSection = "Валюта" }
@@ -77,7 +78,8 @@ fun SettingsScreen(
                 }
             }
             item {
-                SettingsGroup("Данные", colors) {
+                SettingsSectionHeader("Данные", colors)
+                IosCard(colors, radius = 12.dp) {
                     SettingsAction("Создать резервную копию", "download", colors) { onExport() }
                     Hairline(colors, Modifier.padding(start = 54.dp))
                     SettingsAction("Восстановить из копии", "upload", colors) { onImport() }
@@ -87,7 +89,7 @@ fun SettingsScreen(
             }
         } else when (openedSection) {
             "Оформление" -> item {
-                SettingsGroup("Внешний вид", colors) {
+                IosCard(colors, radius = 12.dp) {
                     SettingsChoice("Светлая", "sun", settings.theme == THEME_LIGHT, colors) { onTheme(THEME_LIGHT) }
                     Hairline(colors, Modifier.padding(start = 16.dp))
                     SettingsChoice("Тёмная", "moon", settings.theme == THEME_DARK, colors) { onTheme(THEME_DARK) }
@@ -96,7 +98,7 @@ fun SettingsScreen(
                 }
             }
             "Валюта" -> item {
-                SettingsGroup("Основная валюта", colors) {
+                IosCard(colors, radius = 12.dp) {
                     Column(Modifier.padding(16.dp)) {
                         currencies.chunked(3).forEach { row ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -109,7 +111,7 @@ fun SettingsScreen(
                 }
             }
             "Уведомления" -> item {
-                SettingsGroup("Уведомления", colors) {
+                IosCard(colors, radius = 12.dp) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Напоминания о накоплениях", color = colors.text, fontSize = 16.sp)
@@ -128,7 +130,7 @@ fun SettingsScreen(
                 }
             }
             "Язык" -> item {
-                SettingsGroup("Язык интерфейса", colors) {
+                IosCard(colors, radius = 12.dp) {
                     SettingsAction(locale.getDisplayName(locale).replaceFirstChar { it.uppercase(locale) }, "globe", colors) { showLanguagePicker = true }
                 }
             }
