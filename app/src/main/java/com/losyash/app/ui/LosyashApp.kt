@@ -10,6 +10,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
@@ -20,6 +22,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.clipToBounds
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -225,7 +228,11 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                     ) {
                         AnimatedContent(
                             targetState = selectedGoal,
-                            transitionSpec = { androidx.compose.animation.slideInHorizontally { it } togetherWith androidx.compose.animation.slideOutHorizontally { -it / 3 } },
+                            modifier = Modifier.fillMaxSize().clipToBounds().background(colors.background),
+                            transitionSpec = {
+                                fadeIn(animationSpec = tween(190)) togetherWith
+                                    fadeOut(animationSpec = tween(150))
+                            },
                             label = "screen_transition"
                         ) { goal ->
                             if (goal != null) {
