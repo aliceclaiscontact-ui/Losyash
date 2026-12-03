@@ -157,7 +157,7 @@ private fun SettingsChoice(title: String, icon: String, selected: Boolean, color
         LosyashGlyph(icon, colors.secondaryText, Modifier.size(21.dp))
         Spacer(Modifier.width(12.dp))
         Text(title, color = colors.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        if (selected) Icon(Icons.Outlined.Check, contentDescription = "Выбрано", tint = colors.blue, modifier = Modifier.size(20.dp))
+        if (selected) LosyashGlyph("check", colors.blue, Modifier.size(20.dp))
     }
 }
 
