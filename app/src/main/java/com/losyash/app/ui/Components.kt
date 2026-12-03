@@ -349,6 +349,7 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
         "monitor" -> PhIcons.Regular.Monitor
         "tablet" -> PhIcons.Regular.DeviceTablet
         "globe" -> PhIcons.Regular.Globe
+        "bell" -> PhIcons.Regular.Bell
         "plane" -> PhIcons.Regular.Airplane
         "gift" -> PhIcons.Regular.Gift
         else -> PhIcons.Regular.Target
