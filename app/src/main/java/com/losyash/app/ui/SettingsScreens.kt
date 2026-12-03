@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,11 +46,11 @@ fun SettingsScreen(
         item { PageTitle("Настройки", colors) }
         item {
             SettingsGroup("Оформление", colors) {
-                SettingsChoice("Светлая", "☀️", settings.theme == THEME_LIGHT, colors) { onTheme(THEME_LIGHT) }
+                SettingsChoice("Светлая", "sun", settings.theme == THEME_LIGHT, colors) { onTheme(THEME_LIGHT) }
                 Hairline(colors, Modifier.padding(start = 16.dp))
-                SettingsChoice("Тёмная", "🌙", settings.theme == THEME_DARK, colors) { onTheme(THEME_DARK) }
+                SettingsChoice("Тёмная", "moon", settings.theme == THEME_DARK, colors) { onTheme(THEME_DARK) }
                 Hairline(colors, Modifier.padding(start = 16.dp))
-                SettingsChoice("Как в системе", "📱", settings.theme == THEME_SYSTEM, colors) { onTheme(THEME_SYSTEM) }
+                SettingsChoice("Как в системе", "device", settings.theme == THEME_SYSTEM, colors) { onTheme(THEME_SYSTEM) }
             }
         }
         item {
@@ -93,18 +94,18 @@ fun SettingsScreen(
         }
         item {
             SettingsGroup("Данные", colors) {
-                SettingsAction("Создать резервную копию", Icons.Outlined.FileDownload, colors) { onExport() }
+                SettingsAction("Создать резервную копию", "download", colors) { onExport() }
                 Hairline(colors, Modifier.padding(start = 54.dp))
-                SettingsAction("Восстановить из копии", Icons.Outlined.FileUpload, colors) { onImport() }
+                SettingsAction("Восстановить из копии", "upload", colors) { onImport() }
                 Hairline(colors, Modifier.padding(start = 54.dp))
-                SettingsAction("Очистить все данные", Icons.Outlined.DeleteOutline, colors, tint = colors.red) { showClearConfirmation = true }
+                SettingsAction("Очистить все данные", "trash", colors, tint = colors.red) { showClearConfirmation = true }
             }
         }
         item {
             SettingsGroup("О приложении", colors) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(colors.blue.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                        Text("🐷", fontSize = 24.sp)
+                        LosyashGlyph("target", Color.White, Modifier.size(24.dp))
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -151,9 +152,9 @@ private fun SettingsGroup(title: String, colors: LosyashColors, content: @Compos
 }
 
 @Composable
-private fun SettingsChoice(title: String, emoji: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
+private fun SettingsChoice(title: String, icon: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(emoji, fontSize = 20.sp)
+        LosyashGlyph(icon, colors.secondaryText, Modifier.size(21.dp))
         Spacer(Modifier.width(12.dp))
         Text(title, color = colors.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
         if (selected) Icon(Icons.Outlined.Check, contentDescription = "Выбрано", tint = colors.blue, modifier = Modifier.size(20.dp))
@@ -173,12 +174,12 @@ private fun CurrencyChip(code: String, selected: Boolean, colors: LosyashColors,
 }
 
 @Composable
-private fun SettingsAction(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colors: LosyashColors, tint: Color = colors.blue, onClick: () -> Unit) {
+private fun SettingsAction(title: String, icon: String, colors: LosyashColors, tint: Color = colors.blue, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        LosyashGlyph(icon, tint, Modifier.size(22.dp))
         Spacer(Modifier.width(14.dp))
         Text(title, color = if (tint == colors.red) colors.red else colors.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
+        LosyashGlyph("chevron", colors.secondaryText, Modifier.size(18.dp))
     }
 }
 
@@ -197,6 +198,7 @@ private fun IosSwitch(checked: Boolean, colors: LosyashColors, onCheckedChange: 
             Modifier.offset(x = (progress * 20f).dp)
                 .size(27.dp)
                 .clip(CircleShape)
+                .shadow(1.dp, CircleShape)
                 .background(Color.White)
                 .border(0.5.dp, Color.Black.copy(alpha = 0.07f), CircleShape)
         )
