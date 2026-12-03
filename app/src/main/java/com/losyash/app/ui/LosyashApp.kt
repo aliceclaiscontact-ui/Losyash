@@ -33,6 +33,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -424,7 +427,7 @@ fun WelcomeScreen(colors: LosyashColors, onStart: () -> Unit) {
 
 @Composable
 fun BottomNavigation(tab: MainTab, onSelect: (MainTab) -> Unit, colors: LosyashColors) {
-    Column(Modifier.fillMaxWidth().background(colors.card).navigationBarsPadding()) {
+    Column(Modifier.fillMaxWidth().background(colors.card).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
         Hairline(colors)
         Row(
             Modifier.fillMaxWidth().height(49.dp).padding(horizontal = 8.dp),
