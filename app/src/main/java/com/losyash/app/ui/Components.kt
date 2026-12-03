@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Outline
@@ -60,8 +62,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 fun Modifier.noRippleClickable(onClick: () -> Unit): Modifier = composed {
-    clickable(
-        interactionSource = remember { MutableInteractionSource() },
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressAlpha by animateFloatAsState(if (pressed) 0.72f else 1f, label = "ios_press")
+    graphicsLayer { alpha = pressAlpha }.clickable(
+        interactionSource = interaction,
         indication = null,
         onClick = onClick
     )
@@ -307,6 +312,11 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
             "check" -> { line(4f,12f,9f,17f); line(9f,17f,20f,6f) }
             "edit" -> { line(5f,19f,7f,14f); line(7f,14f,17f,4f); line(17f,4f,20f,7f); line(20f,7f,10f,17f); line(10f,17f,5f,19f) }
             "more" -> { circle(5f,12f,1f); circle(12f,12f,1f); circle(19f,12f,1f) }
+            "close" -> { line(5f,5f,19f,19f); line(19f,5f,5f,19f) }
+            "down" -> { line(12f,3f,12f,17f); line(6f,11f,12f,17f); line(18f,11f,12f,17f); line(4f,21f,20f,21f) }
+            "up" -> { line(12f,21f,12f,7f); line(6f,13f,12f,7f); line(18f,13f,12f,7f); line(4f,3f,20f,3f) }
+            "transfer" -> { line(4f,8f,20f,8f); line(16f,4f,20f,8f); line(16f,12f,20f,8f); line(20f,16f,4f,16f); line(8f,12f,4f,16f); line(8f,20f,4f,16f) }
+            "money" -> { circle(12f,12f,9f); line(12f,6f,12f,18f); line(15f,8f,10f,8f); line(10f,8f,9f,11f); line(9f,11f,15f,13f); line(15f,13f,14f,16f); line(14f,16f,9f,16f) }
             "chevron" -> { line(9f,5f,16f,12f); line(16f,12f,9f,19f) }
             "plus" -> { line(12f,4f,12f,20f); line(4f,12f,20f,12f) }
             "download" -> { line(12f,3f,12f,15f); line(7f,10f,12f,15f); line(17f,10f,12f,15f); line(4f,17f,4f,21f); line(4f,21f,20f,21f); line(20f,21f,20f,17f) }
