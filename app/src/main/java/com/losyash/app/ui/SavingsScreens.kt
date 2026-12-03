@@ -221,28 +221,31 @@ fun GoalDetailScreen(
         }
         item {
             Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (goal.photoBase64.isNullOrBlank()) {
-                    Box(Modifier.size(68.dp).clip(IosSquircle(20.dp)).background(accent.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) { GoalGlyph(goal.emoji, Color.White, Modifier.size(42.dp)) }
-                } else GoalPhoto(goal.photoBase64!!, Modifier.fillMaxWidth().height(190.dp).clip(IosSquircle(20.dp)))
-                Spacer(Modifier.height(13.dp))
-                Text(goal.name, color = colors.text, fontSize = 25.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(22.dp))
-                if (goal.photoBase64.isNullOrBlank()) {
-                    Box(Modifier.size(206.dp), contentAlignment = Alignment.Center) {
-                        ProgressRing(progressOf(goal.savedKopecks, goal.targetKopecks), colors, Modifier.size(206.dp), accent, 15.dp)
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("${(progressOf(goal.savedKopecks, goal.targetKopecks) * 100).toInt()}%", color = colors.text, fontSize = 36.sp, fontWeight = FontWeight.Bold); Caption("выполнено", colors) }
+                Box(Modifier.size(104.dp).clip(IosSquircle(27.dp)).background(accent.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
+                    if (goal.photoBase64.isNullOrBlank()) {
+                        GoalGlyph(goal.emoji, colors.text, Modifier.size(62.dp))
+                    } else {
+                        GoalPhoto(goal.photoBase64!!, Modifier.fillMaxSize().clip(IosSquircle(27.dp)))
                     }
-                    Spacer(Modifier.height(18.dp))
-                    Text(formatMoney(goal.savedKopecks, currency), color = colors.text, fontSize = 31.sp, fontWeight = FontWeight.Bold)
-                    Text("из ${formatMoney(goal.targetKopecks, currency)}", color = colors.secondaryText, fontSize = 16.sp)
-                } else {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Column(horizontalAlignment = Alignment.End) { Text("${formatMoney(goal.savedKopecks, currency)} из ${formatMoney(goal.targetKopecks, currency)}", color = colors.text, fontSize = 19.sp, fontWeight = FontWeight.Bold); Caption("Накоплено", colors) }
-                        Spacer(Modifier.width(18.dp))
-                        Box(Modifier.size(94.dp), contentAlignment = Alignment.Center) {
-                            ProgressRing(progressOf(goal.savedKopecks, goal.targetKopecks), colors, Modifier.fillMaxSize(), accent, 8.dp)
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("${(progressOf(goal.savedKopecks, goal.targetKopecks) * 100).toInt()}%", color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold); Caption("выполнено", colors) }
-                        }
+                }
+                Spacer(Modifier.height(18.dp))
+                Text(goal.name, color = colors.text, fontSize = 25.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(20.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+                        ProgressRing(progressOf(goal.savedKopecks, goal.targetKopecks), colors, Modifier.fillMaxSize(), accent, 9.dp)
+                        Text("${(progressOf(goal.savedKopecks, goal.targetKopecks) * 100).toInt()}%", color = colors.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                        Text(formatMoney(goal.savedKopecks, currency), color = colors.text, fontSize = 23.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(4.dp))
+                        Text("из ${formatMoney(goal.targetKopecks, currency)}", color = colors.secondaryText, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(7.dp))
+                        Caption("Накоплено", colors)
                     }
                 }
             }
