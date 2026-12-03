@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,6 +34,8 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -266,19 +268,24 @@ fun TinyTag(text: String, color: Color, modifier: Modifier = Modifier) {
 
 
 /** Soft continuous-corner shape inspired by iOS grouped surfaces. */
-fun IosSquircle(radius: Dp): androidx.compose.ui.graphics.Shape = GenericShape { size, _ ->
-    val r = radius.toPx().coerceAtMost(min(size.width, size.height) / 2f)
-    val k = 0.42f
-    moveTo(r, 0f)
-    lineTo(size.width - r, 0f)
-    cubicTo(size.width - r * k, 0f, size.width, r * k, size.width, r)
-    lineTo(size.width, size.height - r)
-    cubicTo(size.width, size.height - r * k, size.width - r * k, size.height, size.width - r, size.height)
-    lineTo(r, size.height)
-    cubicTo(r * k, size.height, 0f, size.height - r * k, 0f, size.height - r)
-    lineTo(0f, r)
-    cubicTo(0f, r * k, r * k, 0f, r, 0f)
-    close()
+fun IosSquircle(radius: Dp): Shape = object : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val r = with(density) { radius.toPx() }.coerceAtMost(min(size.width, size.height) / 2f)
+        val k = 0.42f
+        val path = Path().apply {
+            moveTo(r, 0f)
+            lineTo(size.width - r, 0f)
+            cubicTo(size.width - r * k, 0f, size.width, r * k, size.width, r)
+            lineTo(size.width, size.height - r)
+            cubicTo(size.width, size.height - r * k, size.width - r * k, size.height, size.width - r, size.height)
+            lineTo(r, size.height)
+            cubicTo(r * k, size.height, 0f, size.height - r * k, 0f, size.height - r)
+            lineTo(0f, r)
+            cubicTo(0f, r * k, r * k, 0f, r, 0f)
+            close()
+        }
+        return Outline.Generic(path)
+    }
 }
 
 /** Small original line glyphs; avoids platform emoji and stock Android icon styling. */
@@ -297,8 +304,10 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
             "wallet" -> { rect(3f,6f,21f,20f,2.5f); line(3f,9f,18f,9f); rect(14f,11f,22f,17f,2f); circle(17f,14f,.45f) }
             "chart" -> { line(3f,21f,21f,21f); rect(4f,12f,8f,20f,1f); rect(10f,7f,14f,20f,1f); rect(16f,3f,20f,20f,1f) }
             "history" -> { circle(12f,12f,9f); line(12f,7f,12f,12f); line(12f,12f,16f,14f); line(3f,5f,3f,10f); line(3f,10f,8f,10f) }
-            "settings" -> { circle(12f,12f,8f); circle(12f,12f,2.8f); for(i in 0..7){ val a=i* Math.PI/4; line((12+9*kotlin.math.cos(a)).toFloat(),(12+9*kotlin.math.sin(a)).toFloat(),(12+10.5*kotlin.math.cos(a)).toFloat(),(12+10.5*kotlin.math.sin(a)).toFloat() } }
+            "settings" -> { circle(12f,12f,8f); circle(12f,12f,2.8f); for (i in 0..7) { val a=i*Math.PI/4; line((12+9*kotlin.math.cos(a)).toFloat(), (12+9*kotlin.math.sin(a)).toFloat(), (12+10.5*kotlin.math.cos(a)).toFloat(), (12+10.5*kotlin.math.sin(a)).toFloat()) } }
             "check" -> { line(4f,12f,9f,17f); line(9f,17f,20f,6f) }
+            "edit" -> { line(5f,19f,7f,14f); line(7f,14f,17f,4f); line(17f,4f,20f,7f); line(20f,7f,10f,17f); line(10f,17f,5f,19f) }
+            "more" -> { circle(5f,12f,1f); circle(12f,12f,1f); circle(19f,12f,1f) }
             "chevron" -> { line(9f,5f,16f,12f); line(16f,12f,9f,19f) }
             "plus" -> { line(12f,4f,12f,20f); line(4f,12f,20f,12f) }
             "download" -> { line(12f,3f,12f,15f); line(7f,10f,12f,15f); line(17f,10f,12f,15f); line(4f,17f,4f,21f); line(4f,21f,20f,21f); line(20f,21f,20f,17f) }
