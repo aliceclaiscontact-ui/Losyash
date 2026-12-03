@@ -28,16 +28,20 @@ fun GoalFormSheet(
     colors: LosyashColors,
     currency: String,
     onCancel: () -> Unit,
-    onSave: (name: String, emoji: String, color: String, targetKopecks: Long) -> Unit
+    onSave: (name: String, emoji: String, color: String, targetKopecks: Long, photoBase64: String?) -> Unit,
+    initialPhotoBase64: String? = null,
+    onPickPhoto: () -> Unit = {}
 ) {
     var name by remember(existing?.id) { mutableStateOf(existing?.name.orEmpty()) }
-    var emoji by remember(existing?.id) { mutableStateOf(existing?.emoji ?: "🎯") }
+    var emoji by remember(existing?.id) { mutableStateOf(existing?.emoji?.let { key -> when(key) { "🎯"->"target"; "📱"->"phone"; "💻"->"laptop"; "✈️"->"plane"; "👟"->"shoe"; "🎧"->"headphones"; "🏠"->"home"; "🚗"->"car"; "🎮"->"gamepad"; "🎁"->"gift"; "📷"->"camera"; "🐷"->"pig"; else->key } } ?: "target") }
+    var photoBase64 by remember(existing?.id) { mutableStateOf(initialPhotoBase64) }
+    var expandedIcons by remember { mutableStateOf(false) }
     var colorHex by remember(existing?.id) { mutableStateOf(existing?.colorHex ?: "#007AFF") }
     var target by remember(existing?.id) {
         mutableStateOf(existing?.targetKopecks?.let { java.math.BigDecimal.valueOf(it, 2).stripTrailingZeros().toPlainString() }.orEmpty())
     }
     val colorsList = listOf("#007AFF", "#34C759", "#FF9500", "#AF52DE", "#FF2D55", "#30B0C7")
-    val emojis = listOf("🎯", "📱", "✈️", "👟", "💻", "🎧", "🏠", "🚗", "🎮", "🎁", "📷", "🐷")
+    val emojis = listOf("target", "phone", "plane", "shoe", "laptop", "headphones", "home", "car", "gamepad", "gift", "camera", "pig", "book", "bike", "heart", "star", "watch", "briefcase", "music", "coffee", "dumbbell", "key", "monitor", "tablet")
 
     Column(
         Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 26.dp),
@@ -50,11 +54,24 @@ fun GoalFormSheet(
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Caption("Иконка", colors)
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                emojis.take(6).forEach { option -> EmojiChoice(option, emoji == option, colors) { emoji = option } }
+            emojis.take(if (expandedIcons) emojis.size else 7).chunked(6).forEach { line ->
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    line.forEach { option -> IconChoice(option, emoji == option, colors) { emoji = option } }
+                    if (!expandedIcons && line.lastOrNull() == emojis[6]) {
+                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(colors.secondaryCard).noRippleClickable { expandedIcons = true }, contentAlignment = Alignment.Center) {
+                            LosyashGlyph("plus", colors.blue, Modifier.size(22.dp))
+                        }
+                    }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                emojis.drop(6).forEach { option -> EmojiChoice(option, emoji == option, colors) { emoji = option } }
+            if (expandedIcons) Text("Свернуть", color = colors.blue, fontSize = 14.sp, modifier = Modifier.noRippleClickable { expandedIcons = false })
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Caption("Изображение", colors)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (photoBase64 != null) GoalPhoto(photoBase64!!, Modifier.size(64.dp))
+                SecondaryButton(if (photoBase64 == null) "Добавить фото" else "Изменить фото", colors, modifier = Modifier.weight(1f), onClick = onPickPhoto)
+                if (photoBase64 != null) Text("Удалить", color = colors.red, modifier = Modifier.noRippleClickable { photoBase64 = null })
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -80,23 +97,23 @@ fun GoalFormSheet(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton("Отмена", colors, modifier = Modifier.weight(1f), onClick = onCancel)
-            PrimaryButton(if (existing == null) "Создать копилку" else "Сохранить", colors, modifier = Modifier.weight(1f), enabled = name.isNotBlank() && (parseRublesToKopecks(target) ?: 0L) > 0L) {
+            PrimaryButton(if (existing == null) "Создать" else "Сохранить", colors, modifier = Modifier.weight(1f), enabled = name.isNotBlank() && (parseRublesToKopecks(target) ?: 0L) > 0L) {
                 val amount = parseRublesToKopecks(target) ?: return@PrimaryButton
-                onSave(name, emoji, colorHex, amount)
+                onSave(name, emoji, colorHex, amount, photoBase64)
             }
         }
     }
 }
 
 @Composable
-private fun EmojiChoice(emoji: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
+private fun IconChoice(emoji: String, selected: Boolean, colors: LosyashColors, onClick: () -> Unit) {
     Box(
         Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
             .background(if (selected) colors.blue.copy(alpha = 0.13f) else colors.secondaryCard)
             .then(if (selected) Modifier.border(1.5.dp, colors.blue, RoundedCornerShape(12.dp)) else Modifier)
             .noRippleClickable(onClick),
         contentAlignment = Alignment.Center
-    ) { GoalGlyph(emoji, if (selected) colors.blue else colors.secondaryText, Modifier.size(23.dp)) }
+    ) { LosyashGlyph(emoji, if (selected) colors.blue else colors.secondaryText, Modifier.size(23.dp)) }
 }
 
 @Composable

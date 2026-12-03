@@ -335,6 +335,18 @@ fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
             "gamepad" -> { rect(3f,7f,21f,18f,5f); line(8f,10f,8f,15f); line(5.5f,12.5f,10.5f,12.5f); circle(16f,11f,1f); circle(18.5f,14f,1f) }
             "camera" -> { rect(3f,7f,21f,20f,2f); line(8f,7f,10f,4f); line(10f,4f,15f,4f); line(15f,4f,17f,7f); circle(12f,13.5f,4f) }
             "pig" -> { circle(12f,13f,8f); circle(8f,6f,2.5f); circle(16f,6f,2.5f); rect(7f,12f,17f,17f,2.5f); circle(10f,14.5f,.5f); circle(14f,14.5f,.5f) }
+            "book" -> { rect(3f,4f,21f,20f,2f); line(12f,4f,12f,20f); line(6f,8f,9f,8f); line(15f,8f,18f,8f) }
+            "bike" -> { circle(6f,17f,4f); circle(18f,17f,4f); line(6f,17f,10f,9f); line(10f,9f,14f,17f); line(14f,17f,6f,17f); line(10f,9f,16f,9f); line(16f,9f,18f,17f) }
+            "heart" -> { line(3f,9f,12f,21f); line(21f,9f,12f,21f); drawArc(tint,180f,180f,false,Offset(3f*u,4f*u),Size(9f*u,9f*u),style=stroke); drawArc(tint,180f,180f,false,Offset(12f*u,4f*u),Size(9f*u,9f*u),style=stroke) }
+            "star" -> { val pts=listOf(12f to 2f,14.5f to 9f,22f to 9f,16f to 14f,18f to 22f,12f to 17f,6f to 22f,8f to 14f,2f to 9f,9.5f to 9f,12f to 2f); pts.zipWithNext().forEach{(a,b)->line(a.first,a.second,b.first,b.second)} }
+            "watch" -> { rect(7f,7f,17f,17f,3f); line(9f,2f,15f,2f); line(9f,22f,15f,22f); line(12f,9f,12f,12f); line(12f,12f,15f,14f) }
+            "briefcase" -> { rect(3f,7f,21f,20f,2f); line(9f,7f,9f,4f); line(9f,4f,15f,4f); line(15f,4f,15f,7f); line(3f,12f,21f,12f) }
+            "music" -> { line(14f,4f,14f,17f); line(14f,4f,21f,2f); circle(9f,18f,3f); circle(18f,16f,3f) }
+            "coffee" -> { rect(4f,8f,18f,20f,2f); line(18f,10f,21f,10f); line(21f,10f,21f,16f); line(21f,16f,18f,16f); line(7f,4f,7f,6f); line(11f,4f,11f,6f) }
+            "dumbbell" -> { line(6f,12f,18f,12f); line(3f,8f,3f,16f); line(6f,7f,6f,17f); line(18f,7f,18f,17f); line(21f,8f,21f,16f) }
+            "key" -> { circle(8f,10f,5f); line(13f,10f,22f,10f); line(18f,10f,18f,14f); line(21f,10f,21f,13f) }
+            "monitor" -> { rect(3f,3f,21f,17f,2f); line(12f,17f,12f,21f); line(8f,21f,16f,21f) }
+            "tablet" -> { rect(4f,2f,20f,22f,2f); circle(12f,19f,.5f) }
             "plane" -> { line(3f,13f,21f,5f); line(21f,5f,16f,20f); line(16f,20f,11f,14f); line(11f,14f,3f,13f); line(11f,14f,21f,5f) }
             "gift" -> { rect(4f,10f,20f,21f,1f); rect(3f,7f,21f,11f,1f); line(12f,7f,12f,21f); circle(9f,5f,2.5f); circle(15f,5f,2.5f) }
             else -> { circle(12f,12f,8f); line(8f,12f,16f,12f); line(12f,8f,12f,16f) }
@@ -357,6 +369,7 @@ fun GoalGlyph(legacyKey: String, tint: Color, modifier: Modifier = Modifier) {
         "🎁" -> "gift"
         "📷" -> "camera"
         "🐷" -> "pig"
+        "book", "bike", "heart", "star", "watch", "briefcase", "music", "coffee", "dumbbell", "key", "monitor", "tablet", "wallet", "target", "phone", "laptop", "plane", "shoe", "headphones", "home", "car", "gamepad", "gift", "camera", "pig" -> legacyKey
         else -> "target"
     }
     LosyashGlyph(name, tint, modifier)

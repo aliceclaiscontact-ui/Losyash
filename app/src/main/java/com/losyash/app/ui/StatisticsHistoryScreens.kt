@@ -130,7 +130,7 @@ fun StatisticsScreen(snapshot: RepositorySnapshot, currency: String, colors: Los
                         Spacer(Modifier.height(6.dp))
                         Text(fastest?.name ?: "Пока нет данных", color = colors.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    Text(fastest?.emoji ?: "📈", fontSize = 28.sp)
+                    if (fastest != null) GoalGlyph(fastest.emoji, colorFromHex(fastest.colorHex, colors.blue), Modifier.size(34.dp)) else LosyashGlyph("chart", colors.secondaryText, Modifier.size(30.dp))
                 }
             }
         }

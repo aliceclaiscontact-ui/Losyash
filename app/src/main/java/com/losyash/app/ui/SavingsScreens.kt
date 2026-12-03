@@ -14,6 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -152,7 +155,7 @@ fun GoalCard(goal: GoalEntity, currency: String, colors: LosyashColors, onClick:
     IosCard(colors, radius = 17.dp, modifier = Modifier.noRippleClickable(onClick)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                GoalGlyph(goal.emoji, Color.White, Modifier.size(25.dp))
+                if (goal.photoBase64.isNullOrBlank()) GoalGlyph(goal.emoji, Color.White, Modifier.size(25.dp)) else GoalPhoto(goal.photoBase64!!, Modifier.fillMaxSize().clip(RoundedCornerShape(13.dp)))
             }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
@@ -175,6 +178,13 @@ fun GoalCard(goal: GoalEntity, currency: String, colors: LosyashColors, onClick:
             LosyashGlyph("chevron", colors.secondaryText, Modifier.size(18.dp))
         }
     }
+}
+
+@Composable
+fun GoalPhoto(encoded: String, modifier: Modifier = Modifier) {
+    val bytes = remember(encoded) { runCatching { android.util.Base64.decode(encoded, android.util.Base64.DEFAULT) }.getOrNull() }
+    val bitmap = remember(bytes) { bytes?.let { runCatching { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }.getOrNull() } }
+    if (bitmap != null) Image(bitmap = bitmap, contentDescription = "Изображение копилки", modifier = modifier, contentScale = ContentScale.Crop)
 }
 
 @Composable
@@ -211,22 +221,30 @@ fun GoalDetailScreen(
         }
         item {
             Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(68.dp).clip(RoundedCornerShape(20.dp)).background(accent.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                    GoalGlyph(goal.emoji, Color.White, Modifier.size(42.dp))
-                }
+                if (goal.photoBase64.isNullOrBlank()) {
+                    Box(Modifier.size(68.dp).clip(IosSquircle(20.dp)).background(accent.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) { GoalGlyph(goal.emoji, Color.White, Modifier.size(42.dp)) }
+                } else GoalPhoto(goal.photoBase64!!, Modifier.fillMaxWidth().height(190.dp).clip(IosSquircle(20.dp)))
                 Spacer(Modifier.height(13.dp))
                 Text(goal.name, color = colors.text, fontSize = 25.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(22.dp))
-                Box(Modifier.size(206.dp), contentAlignment = Alignment.Center) {
-                    ProgressRing(progressOf(goal.savedKopecks, goal.targetKopecks), colors, Modifier.size(206.dp), accent, 15.dp)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${(progressOf(goal.savedKopecks, goal.targetKopecks) * 100).toInt()}%", color = colors.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-                        Caption("выполнено", colors)
+                if (goal.photoBase64.isNullOrBlank()) {
+                    Box(Modifier.size(206.dp), contentAlignment = Alignment.Center) {
+                        ProgressRing(progressOf(goal.savedKopecks, goal.targetKopecks), colors, Modifier.size(206.dp), accent, 15.dp)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("${(progressOf(goal.savedKopecks, goal.targetKopecks) * 100).toInt()}%", color = colors.text, fontSize = 36.sp, fontWeight = FontWeight.Bold); Caption("выполнено", colors) }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Text(formatMoney(goal.savedKopecks, currency), color = colors.text, fontSize = 31.sp, fontWeight = FontWeight.Bold)
+                    Text("из ${formatMoney(goal.targetKopecks, currency)}", color = colors.secondaryText, fontSize = 16.sp)
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                        Column(horizontalAlignment = Alignment.End) { Text("${formatMoney(goal.savedKopecks, currency)} из ${formatMoney(goal.targetKopecks, currency)}", color = colors.text, fontSize = 19.sp, fontWeight = FontWeight.Bold); Caption("Накоплено", colors) }
+                        Spacer(Modifier.width(18.dp))
+                        Box(Modifier.size(94.dp), contentAlignment = Alignment.Center) {
+                            ProgressRing(progressOf(goal.savedKopecks, goal.targetKopecks), colors, Modifier.fillMaxSize(), accent, 8.dp)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("${(progressOf(goal.savedKopecks, goal.targetKopecks) * 100).toInt()}%", color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold); Caption("выполнено", colors) }
+                        }
                     }
                 }
-                Spacer(Modifier.height(18.dp))
-                Text(formatMoney(goal.savedKopecks, currency), color = colors.text, fontSize = 31.sp, fontWeight = FontWeight.Bold)
-                Text("из ${formatMoney(goal.targetKopecks, currency)}", color = colors.secondaryText, fontSize = 16.sp)
             }
         }
         item {
