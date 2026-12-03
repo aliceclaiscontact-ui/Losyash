@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.phosphor.icons.PhIcons
+import com.phosphor.icons.regular.*
 import com.losyash.app.ui.theme.LosyashColors
 import java.text.NumberFormat
 import java.util.Currency
@@ -292,67 +294,63 @@ fun IosSquircle(radius: Dp): Shape = object : Shape {
     }
 }
 
-/** Small original line glyphs; avoids platform emoji and stock Android icon styling. */
+/** Phosphor Regular icon set used consistently across the app. */
 @Composable
 fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val s = min(size.width, size.height)
-        val u = s / 24f
-        val stroke = Stroke(width = 1.9f * u)
-        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
-            drawLine(tint, Offset(x1*u, y1*u), Offset(x2*u, y2*u), strokeWidth = 1.9f*u, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        fun circle(x: Float, y: Float, r: Float) = drawCircle(tint, r*u, Offset(x*u,y*u), style = stroke)
-        fun rect(l: Float,t: Float,r: Float,b: Float,rad: Float=2f) =
-            drawRoundRect(tint, Offset(l*u,t*u), Size((r-l)*u,(b-t)*u), androidx.compose.ui.geometry.CornerRadius(rad*u), style=stroke)
-        when(name) {
-            "wallet" -> { rect(3f,6f,21f,20f,2.5f); line(3f,9f,18f,9f); rect(14f,11f,22f,17f,2f); circle(17f,14f,.45f) }
-            "chart" -> { line(3f,21f,21f,21f); rect(4f,12f,8f,20f,1f); rect(10f,7f,14f,20f,1f); rect(16f,3f,20f,20f,1f) }
-            "history" -> { circle(12f,12f,9f); line(12f,7f,12f,12f); line(12f,12f,16f,14f); line(3f,5f,3f,10f); line(3f,10f,8f,10f) }
-            "settings" -> { circle(12f,12f,8f); circle(12f,12f,2.8f); for (i in 0..7) { val a=i*Math.PI/4; line((12+9*kotlin.math.cos(a)).toFloat(), (12+9*kotlin.math.sin(a)).toFloat(), (12+10.5*kotlin.math.cos(a)).toFloat(), (12+10.5*kotlin.math.sin(a)).toFloat()) } }
-            "check" -> { line(4f,12f,9f,17f); line(9f,17f,20f,6f) }
-            "edit" -> { line(5f,19f,7f,14f); line(7f,14f,17f,4f); line(17f,4f,20f,7f); line(20f,7f,10f,17f); line(10f,17f,5f,19f) }
-            "more" -> { circle(5f,12f,1f); circle(12f,12f,1f); circle(19f,12f,1f) }
-            "close" -> { line(5f,5f,19f,19f); line(19f,5f,5f,19f) }
-            "down" -> { line(12f,3f,12f,17f); line(6f,11f,12f,17f); line(18f,11f,12f,17f); line(4f,21f,20f,21f) }
-            "up" -> { line(12f,21f,12f,7f); line(6f,13f,12f,7f); line(18f,13f,12f,7f); line(4f,3f,20f,3f) }
-            "transfer" -> { line(4f,8f,20f,8f); line(16f,4f,20f,8f); line(16f,12f,20f,8f); line(20f,16f,4f,16f); line(8f,12f,4f,16f); line(8f,20f,4f,16f) }
-            "money" -> { circle(12f,12f,9f); line(12f,6f,12f,18f); line(15f,8f,10f,8f); line(10f,8f,9f,11f); line(9f,11f,15f,13f); line(15f,13f,14f,16f); line(14f,16f,9f,16f) }
-            "chevron" -> { line(9f,5f,16f,12f); line(16f,12f,9f,19f) }
-            "plus" -> { line(12f,4f,12f,20f); line(4f,12f,20f,12f) }
-            "download" -> { line(12f,3f,12f,15f); line(7f,10f,12f,15f); line(17f,10f,12f,15f); line(4f,17f,4f,21f); line(4f,21f,20f,21f); line(20f,21f,20f,17f) }
-            "upload" -> { line(12f,16f,12f,4f); line(7f,9f,12f,4f); line(17f,9f,12f,4f); line(4f,17f,4f,21f); line(4f,21f,20f,21f); line(20f,21f,20f,17f) }
-            "trash" -> { rect(6f,7f,18f,21f,1.5f); line(4f,5f,20f,5f); line(9f,5f,10f,3f); line(10f,3f,14f,3f); line(14f,3f,15f,5f); line(10f,10f,10f,18f); line(14f,10f,14f,18f) }
-            "sun" -> { circle(12f,12f,4f); for(i in 0..7){val a=i*Math.PI/4;line((12+7*kotlin.math.cos(a)).toFloat(),(12+7*kotlin.math.sin(a)).toFloat(),(12+9*kotlin.math.cos(a)).toFloat(),(12+9*kotlin.math.sin(a)).toFloat())} }
-            "moon" -> { drawArc(tint, -55f, 220f, false, Offset(4f*u,3f*u), Size(16f*u,18f*u), style=stroke); line(15f,3f,20f,7f); line(20f,7f,21f,13f) }
-            "device" -> { rect(6f,2f,18f,22f,2f); line(10f,18f,14f,18f) }
-            "target" -> { circle(12f,12f,9f); circle(12f,12f,5f); circle(12f,12f,1f) }
-            "phone" -> { rect(6f,2f,18f,22f,2f); line(10f,18f,14f,18f) }
-            "laptop" -> { rect(5f,3f,19f,17f,1.5f); line(2f,21f,22f,21f); line(5f,17f,2f,21f); line(19f,17f,22f,21f) }
-            "headphones" -> { drawArc(tint, 180f, 180f, false, Offset(4f*u,2f*u), Size(16f*u,18f*u), style=stroke); rect(3f,12f,7f,19f,1.5f); rect(17f,12f,21f,19f,1.5f) }
-            "home" -> { line(3f,11f,12f,3f); line(12f,3f,21f,11f); line(5f,10f,5f,21f); line(19f,10f,19f,21f); line(5f,21f,19f,21f); rect(10f,14f,14f,21f,1f) }
-            "car" -> { line(3f,15f,5f,9f); line(5f,9f,18f,9f); line(18f,9f,21f,15f); line(3f,15f,3f,19f); line(3f,19f,21f,19f); line(21f,19f,21f,15f); circle(7f,19f,2f); circle(17f,19f,2f) }
-            "shoe" -> { line(3f,15f,8f,15f); line(8f,15f,11f,9f); line(11f,9f,14f,14f); line(14f,14f,21f,16f); line(21f,16f,21f,20f); line(21f,20f,4f,20f); line(4f,20f,3f,15f) }
-            "gamepad" -> { rect(3f,7f,21f,18f,5f); line(8f,10f,8f,15f); line(5.5f,12.5f,10.5f,12.5f); circle(16f,11f,1f); circle(18.5f,14f,1f) }
-            "camera" -> { rect(3f,7f,21f,20f,2f); line(8f,7f,10f,4f); line(10f,4f,15f,4f); line(15f,4f,17f,7f); circle(12f,13.5f,4f) }
-            "pig" -> { circle(12f,13f,8f); circle(8f,6f,2.5f); circle(16f,6f,2.5f); rect(7f,12f,17f,17f,2.5f); circle(10f,14.5f,.5f); circle(14f,14.5f,.5f) }
-            "book" -> { rect(3f,4f,21f,20f,2f); line(12f,4f,12f,20f); line(6f,8f,9f,8f); line(15f,8f,18f,8f) }
-            "bike" -> { circle(6f,17f,4f); circle(18f,17f,4f); line(6f,17f,10f,9f); line(10f,9f,14f,17f); line(14f,17f,6f,17f); line(10f,9f,16f,9f); line(16f,9f,18f,17f) }
-            "heart" -> { line(3f,9f,12f,21f); line(21f,9f,12f,21f); drawArc(tint,180f,180f,false,Offset(3f*u,4f*u),Size(9f*u,9f*u),style=stroke); drawArc(tint,180f,180f,false,Offset(12f*u,4f*u),Size(9f*u,9f*u),style=stroke) }
-            "star" -> { val pts=listOf(12f to 2f,14.5f to 9f,22f to 9f,16f to 14f,18f to 22f,12f to 17f,6f to 22f,8f to 14f,2f to 9f,9.5f to 9f,12f to 2f); pts.zipWithNext().forEach{(a,b)->line(a.first,a.second,b.first,b.second)} }
-            "watch" -> { rect(7f,7f,17f,17f,3f); line(9f,2f,15f,2f); line(9f,22f,15f,22f); line(12f,9f,12f,12f); line(12f,12f,15f,14f) }
-            "briefcase" -> { rect(3f,7f,21f,20f,2f); line(9f,7f,9f,4f); line(9f,4f,15f,4f); line(15f,4f,15f,7f); line(3f,12f,21f,12f) }
-            "music" -> { line(14f,4f,14f,17f); line(14f,4f,21f,2f); circle(9f,18f,3f); circle(18f,16f,3f) }
-            "coffee" -> { rect(4f,8f,18f,20f,2f); line(18f,10f,21f,10f); line(21f,10f,21f,16f); line(21f,16f,18f,16f); line(7f,4f,7f,6f); line(11f,4f,11f,6f) }
-            "dumbbell" -> { line(6f,12f,18f,12f); line(3f,8f,3f,16f); line(6f,7f,6f,17f); line(18f,7f,18f,17f); line(21f,8f,21f,16f) }
-            "key" -> { circle(8f,10f,5f); line(13f,10f,22f,10f); line(18f,10f,18f,14f); line(21f,10f,21f,13f) }
-            "monitor" -> { rect(3f,3f,21f,17f,2f); line(12f,17f,12f,21f); line(8f,21f,16f,21f) }
-            "tablet" -> { rect(4f,2f,20f,22f,2f); circle(12f,19f,.5f) }
-            "globe" -> { circle(12f,12f,9f); line(3f,12f,21f,12f); drawArc(tint,0f,180f,false,Offset(7f*u,3f*u),Size(10f*u,18f*u),style=stroke); drawArc(tint,180f,180f,false,Offset(7f*u,3f*u),Size(10f*u,18f*u),style=stroke) }
-            "plane" -> { line(3f,13f,21f,5f); line(21f,5f,16f,20f); line(16f,20f,11f,14f); line(11f,14f,3f,13f); line(11f,14f,21f,5f) }
-            "gift" -> { rect(4f,10f,20f,21f,1f); rect(3f,7f,21f,11f,1f); line(12f,7f,12f,21f); circle(9f,5f,2.5f); circle(15f,5f,2.5f) }
-            else -> { circle(12f,12f,8f); line(8f,12f,16f,12f); line(12f,8f,12f,16f) }
-        }
+    val vector = when (name) {
+        "wallet" -> PhIcons.Regular.Wallet
+        "chart" -> PhIcons.Regular.ChartBar
+        "history" -> PhIcons.Regular.ClockCounterClockwise
+        "settings" -> PhIcons.Regular.Gear
+        "check" -> PhIcons.Regular.Check
+        "edit" -> PhIcons.Regular.PencilSimple
+        "more" -> PhIcons.Regular.DotsThree
+        "close" -> PhIcons.Regular.X
+        "down" -> PhIcons.Regular.CaretDown
+        "up" -> PhIcons.Regular.ArrowUp
+        "transfer" -> PhIcons.Regular.ArrowsLeftRight
+        "money" -> PhIcons.Regular.CurrencyCircleDollar
+        "chevron" -> PhIcons.Regular.CaretRight
+        "plus" -> PhIcons.Regular.Plus
+        "download" -> PhIcons.Regular.DownloadSimple
+        "upload" -> PhIcons.Regular.UploadSimple
+        "trash" -> PhIcons.Regular.Trash
+        "sun" -> PhIcons.Regular.Sun
+        "moon" -> PhIcons.Regular.Moon
+        "device" -> PhIcons.Regular.DeviceMobile
+        "target" -> PhIcons.Regular.Target
+        "phone" -> PhIcons.Regular.DeviceMobile
+        "laptop" -> PhIcons.Regular.Laptop
+        "headphones" -> PhIcons.Regular.Headphones
+        "home" -> PhIcons.Regular.House
+        "car" -> PhIcons.Regular.Car
+        "shoe" -> PhIcons.Regular.Sneaker
+        "gamepad" -> PhIcons.Regular.GameController
+        "camera" -> PhIcons.Regular.Camera
+        "pig" -> PhIcons.Regular.PiggyBank
+        "book" -> PhIcons.Regular.BookOpen
+        "bike" -> PhIcons.Regular.Bicycle
+        "heart" -> PhIcons.Regular.Heart
+        "star" -> PhIcons.Regular.Star
+        "watch" -> PhIcons.Regular.Watch
+        "briefcase" -> PhIcons.Regular.Briefcase
+        "music" -> PhIcons.Regular.MusicNote
+        "coffee" -> PhIcons.Regular.Coffee
+        "dumbbell" -> PhIcons.Regular.Barbell
+        "key" -> PhIcons.Regular.Key
+        "monitor" -> PhIcons.Regular.Monitor
+        "tablet" -> PhIcons.Regular.DeviceTablet
+        "globe" -> PhIcons.Regular.Globe
+        "plane" -> PhIcons.Regular.Airplane
+        "gift" -> PhIcons.Regular.Gift
+        else -> PhIcons.Regular.Target
     }
+    Icon(
+        imageVector = vector,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier
+    )
 }
 
 @Composable
