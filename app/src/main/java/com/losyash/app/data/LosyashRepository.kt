@@ -22,18 +22,18 @@ class LosyashRepository(private val db: LosyashDatabase) {
         }
     }
 
-    suspend fun createGoal(name: String, emoji: String, colorHex: String, targetKopecks: Long) {
+    suspend fun createGoal(name: String, emoji: String, colorHex: String, targetKopecks: Long, photoBase64: String? = null) {
         require(name.isNotBlank()) { "Укажи название копилки" }
         MoneyEngine.requirePositive(targetKopecks)
         dao.insertGoal(
             GoalEntity(
                 name = name.trim(), emoji = emoji.ifBlank { "🎯" },
-                colorHex = colorHex, targetKopecks = targetKopecks
+                colorHex = colorHex, targetKopecks = targetKopecks, photoBase64 = photoBase64
             )
         )
     }
 
-    suspend fun updateGoal(id: Long, name: String, emoji: String, colorHex: String, targetKopecks: Long) {
+    suspend fun updateGoal(id: Long, name: String, emoji: String, colorHex: String, targetKopecks: Long, photoBase64: String? = null) {
         require(name.isNotBlank()) { "Укажи название копилки" }
         MoneyEngine.requirePositive(targetKopecks)
         db.withTransaction {
@@ -41,7 +41,7 @@ class LosyashRepository(private val db: LosyashDatabase) {
             dao.updateGoal(
                 old.copy(
                     name = name.trim(), emoji = emoji.ifBlank { old.emoji },
-                    colorHex = colorHex, targetKopecks = targetKopecks,
+                    colorHex = colorHex, targetKopecks = targetKopecks, photoBase64 = photoBase64,
                     updatedAt = System.currentTimeMillis()
                 )
             )

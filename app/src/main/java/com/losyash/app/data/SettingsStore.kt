@@ -14,6 +14,7 @@ class SettingsStore(private val context: Context) {
     private object Keys {
         val theme = stringPreferencesKey("theme")
         val currency = stringPreferencesKey("currency")
+        val languageTag = stringPreferencesKey("language_tag")
         val welcomeCompleted = booleanPreferencesKey("welcome_completed")
         val remindersEnabled = booleanPreferencesKey("reminders_enabled")
         val goalNotificationsEnabled = booleanPreferencesKey("goal_notifications_enabled")
@@ -23,6 +24,7 @@ class SettingsStore(private val context: Context) {
         AppSettings(
             theme = prefs[Keys.theme] ?: THEME_SYSTEM,
             currency = prefs[Keys.currency] ?: "RUB",
+            languageTag = prefs[Keys.languageTag] ?: "ru",
             welcomeCompleted = prefs[Keys.welcomeCompleted] ?: false,
             remindersEnabled = prefs[Keys.remindersEnabled] ?: false,
             goalNotificationsEnabled = prefs[Keys.goalNotificationsEnabled] ?: false
@@ -35,6 +37,10 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setCurrency(value: String) {
         context.settingsDataStore.edit { it[Keys.currency] = value }
+    }
+
+    suspend fun setLanguageTag(value: String) {
+        context.settingsDataStore.edit { it[Keys.languageTag] = value }
     }
 
     suspend fun completeWelcome() {
@@ -61,6 +67,7 @@ class SettingsStore(private val context: Context) {
 data class AppSettings(
     val theme: String = THEME_SYSTEM,
     val currency: String = "RUB",
+    val languageTag: String = "ru",
     val welcomeCompleted: Boolean = false,
     val remindersEnabled: Boolean = false,
     val goalNotificationsEnabled: Boolean = false

@@ -25,6 +25,7 @@ object BackupCodec {
                     .put("targetKopecks", goal.targetKopecks)
                     .put("createdAt", goal.createdAt)
                     .put("updatedAt", goal.updatedAt)
+                    .put("photoBase64", goal.photoBase64)
             )
         }
         root.put("goals", goals)
@@ -63,7 +64,8 @@ object BackupCodec {
                         savedKopecks = item.getLong("savedKopecks"),
                         targetKopecks = item.getLong("targetKopecks"),
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
-                        updatedAt = item.optLong("updatedAt", System.currentTimeMillis())
+                        updatedAt = item.optLong("updatedAt", System.currentTimeMillis()),
+                        photoBase64 = item.optString("photoBase64").takeIf { it.isNotBlank() }
                     )
                 )
             }

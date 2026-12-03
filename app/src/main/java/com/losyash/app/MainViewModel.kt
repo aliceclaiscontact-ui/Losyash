@@ -47,16 +47,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun completeWelcome() = launchSafe { settingsStore.completeWelcome() }
     fun setTheme(theme: String) = launchSafe { settingsStore.setTheme(theme) }
     fun setCurrency(currency: String) = launchSafe { settingsStore.setCurrency(currency) }
+    fun setLanguageTag(tag: String) = launchSafe { settingsStore.setLanguageTag(tag) }
     fun setReminders(enabled: Boolean) = launchSafe { settingsStore.setRemindersEnabled(enabled) }
     fun setGoalNotifications(enabled: Boolean) = launchSafe { settingsStore.setGoalNotificationsEnabled(enabled) }
 
-    fun createGoal(name: String, emoji: String, color: String, target: Long) = launchSafe {
-        repository.createGoal(name, emoji, color, target)
+    fun createGoal(name: String, emoji: String, color: String, target: Long, photoBase64: String? = null) = launchSafe {
+        repository.createGoal(name, emoji, color, target, photoBase64)
         _message.value = "Копилка создана"
     }
 
-    fun updateGoal(id: Long, name: String, emoji: String, color: String, target: Long) = launchSafe {
-        repository.updateGoal(id, name, emoji, color, target)
+    fun updateGoal(id: Long, name: String, emoji: String, color: String, target: Long, photoBase64: String? = null) = launchSafe {
+        repository.updateGoal(id, name, emoji, color, target, photoBase64)
         _message.value = "Изменения сохранены"
     }
 

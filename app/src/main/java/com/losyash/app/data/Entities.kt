@@ -18,7 +18,8 @@ data class GoalEntity(
     val savedKopecks: Long = 0L,
     val targetKopecks: Long,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    val photoBase64: String? = null
 )
 
 @Entity(tableName = "money_operations")
