@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,6 +34,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
@@ -41,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +56,7 @@ import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 import kotlin.math.max
+import kotlin.math.min
 
 fun Modifier.noRippleClickable(onClick: () -> Unit): Modifier = composed {
     clickable(
@@ -65,7 +73,8 @@ fun PageTitle(title: String, colors: LosyashColors, modifier: Modifier = Modifie
         modifier = modifier,
         color = colors.text,
         fontSize = 34.sp,
-        lineHeight = 40.sp,
+        lineHeight = 41.sp,
+        letterSpacing = 0.37.sp,
         fontWeight = FontWeight.Bold,
         fontFamily = FontFamily.SansSerif
     )
@@ -79,6 +88,7 @@ fun SectionTitle(title: String, colors: LosyashColors, modifier: Modifier = Modi
         color = colors.text,
         fontSize = 20.sp,
         lineHeight = 25.sp,
+        letterSpacing = 0.38.sp,
         fontWeight = FontWeight.SemiBold
     )
 }
@@ -99,7 +109,7 @@ fun PrimaryButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(50.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(if (enabled) colors.blue else colors.blue.copy(alpha = 0.35f))
             .noRippleClickable { if (enabled) onClick() },
@@ -219,7 +229,7 @@ fun IosCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(radius))
+            .clip(IosSquircle(radius))
             .background(colors.card)
     ) { content() }
 }
@@ -251,5 +261,57 @@ fun TinyTag(text: String, color: Color, modifier: Modifier = Modifier) {
             .padding(horizontal = 9.dp, vertical = 5.dp)
     ) {
         Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+
+/** Soft continuous-corner shape inspired by iOS grouped surfaces. */
+fun IosSquircle(radius: Dp): androidx.compose.ui.graphics.Shape = GenericShape { size, _ ->
+    val r = radius.toPx().coerceAtMost(min(size.width, size.height) / 2f)
+    val k = 0.42f
+    moveTo(r, 0f)
+    lineTo(size.width - r, 0f)
+    cubicTo(size.width - r * k, 0f, size.width, r * k, size.width, r)
+    lineTo(size.width, size.height - r)
+    cubicTo(size.width, size.height - r * k, size.width - r * k, size.height, size.width - r, size.height)
+    lineTo(r, size.height)
+    cubicTo(r * k, size.height, 0f, size.height - r * k, 0f, size.height - r)
+    lineTo(0f, r)
+    cubicTo(0f, r * k, r * k, 0f, r, 0f)
+    close()
+}
+
+/** Small original line glyphs; avoids platform emoji and stock Android icon styling. */
+@Composable
+fun LosyashGlyph(name: String, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val s = min(size.width, size.height)
+        val u = s / 24f
+        val stroke = Stroke(width = 1.9f * u)
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
+            drawLine(tint, Offset(x1*u, y1*u), Offset(x2*u, y2*u), strokeWidth = 1.9f*u, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        fun circle(x: Float, y: Float, r: Float) = drawCircle(tint, r*u, Offset(x*u,y*u), style = stroke)
+        fun rect(l: Float,t: Float,r: Float,b: Float,rad: Float=2f) =
+            drawRoundRect(tint, Offset(l*u,t*u), Size((r-l)*u,(b-t)*u), androidx.compose.ui.geometry.CornerRadius(rad*u), style=stroke)
+        when(name) {
+            "wallet" -> { rect(3f,6f,21f,20f,2.5f); line(3f,9f,18f,9f); rect(14f,11f,22f,17f,2f); circle(17f,14f,.45f) }
+            "chart" -> { line(3f,21f,21f,21f); rect(4f,12f,8f,20f,1f); rect(10f,7f,14f,20f,1f); rect(16f,3f,20f,20f,1f) }
+            "history" -> { circle(12f,12f,9f); line(12f,7f,12f,12f); line(12f,12f,16f,14f); line(3f,5f,3f,10f); line(3f,10f,8f,10f) }
+            "settings" -> { circle(12f,12f,8f); circle(12f,12f,2.8f); for(i in 0..7){ val a=i* Math.PI/4; line((12+9*kotlin.math.cos(a)).toFloat(),(12+9*kotlin.math.sin(a)).toFloat(),(12+10.5*kotlin.math.cos(a)).toFloat(),(12+10.5*kotlin.math.sin(a)).toFloat() } }
+            "check" -> { line(4f,12f,9f,17f); line(9f,17f,20f,6f) }
+            "chevron" -> { line(9f,5f,16f,12f); line(16f,12f,9f,19f) }
+            "plus" -> { line(12f,4f,12f,20f); line(4f,12f,20f,12f) }
+            "download" -> { line(12f,3f,12f,15f); line(7f,10f,12f,15f); line(17f,10f,12f,15f); line(4f,17f,4f,21f); line(4f,21f,20f,21f); line(20f,21f,20f,17f) }
+            "upload" -> { line(12f,16f,12f,4f); line(7f,9f,12f,4f); line(17f,9f,12f,4f); line(4f,17f,4f,21f); line(4f,21f,20f,21f); line(20f,21f,20f,17f) }
+            "trash" -> { rect(6f,7f,18f,21f,1.5f); line(4f,5f,20f,5f); line(9f,5f,10f,3f); line(10f,3f,14f,3f); line(14f,3f,15f,5f); line(10f,10f,10f,18f); line(14f,10f,14f,18f) }
+            "sun" -> { circle(12f,12f,4f); for(i in 0..7){val a=i*Math.PI/4;line((12+7*kotlin.math.cos(a)).toFloat(),(12+7*kotlin.math.sin(a)).toFloat(),(12+9*kotlin.math.cos(a)).toFloat(),(12+9*kotlin.math.sin(a)).toFloat())} }
+            "moon" -> { drawArc(tint, -55f, 220f, false, Offset(4f*u,3f*u), Size(16f*u,18f*u), style=stroke); line(15f,3f,20f,7f); line(20f,7f,21f,13f) }
+            "device" -> { rect(6f,2f,18f,22f,2f); line(10f,18f,14f,18f) }
+            "target" -> { circle(12f,12f,9f); circle(12f,12f,5f); circle(12f,12f,1f) }
+            "phone" -> { rect(6f,2f,18f,22f,2f); line(10f,18f,14f,18f) }
+            "plane" -> { line(3f,13f,21f,5f); line(21f,5f,16f,20f); line(16f,20f,11f,14f); line(11f,14f,3f,13f); line(11f,14f,21f,5f) }
+            "gift" -> { rect(4f,10f,20f,21f,1f); rect(3f,7f,21f,11f,1f); line(12f,7f,12f,21f); circle(9f,5f,2.5f); circle(15f,5f,2.5f) }
+            else -> { circle(12f,12f,8f); line(8f,12f,16f,12f); line(12f,8f,12f,16f) }
+        }
     }
 }
