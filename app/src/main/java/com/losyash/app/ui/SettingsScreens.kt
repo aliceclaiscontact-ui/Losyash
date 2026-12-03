@@ -1,5 +1,6 @@
 package com.losyash.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
@@ -7,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -20,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.text.BasicTextField
 import java.util.Locale
 import com.losyash.app.data.*
 import com.losyash.app.ui.theme.LosyashColors
@@ -138,9 +142,13 @@ private fun SettingsSectionHeader(title: String, colors: LosyashColors) {
 
 @Composable
 private fun SettingsGroup(title: String, colors: LosyashColors, content: @Composable () -> Unit) {
+    var expanded by remember(title) { mutableStateOf(title == "Данные") }
     Column {
-        SettingsSectionHeader(title, colors)
-        IosCard(colors, radius = 12.dp) { content() }
+        Row(Modifier.fillMaxWidth().noRippleClickable { expanded = !expanded }.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title.uppercase(), color = colors.secondaryText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            LosyashGlyph(if (expanded) "down" else "chevron", colors.secondaryText, Modifier.size(16.dp))
+        }
+        AnimatedVisibility(visible = expanded) { IosCard(colors, radius = 12.dp) { content() } }
     }
 }
 
@@ -195,5 +203,32 @@ private fun IosSwitch(checked: Boolean, colors: LosyashColors, onCheckedChange: 
                 .background(Color.White)
                 .border(0.5.dp, Color.Black.copy(alpha = 0.07f), CircleShape)
         )
+    }
+}
+
+@Composable
+fun LanguagePickerDialog(selectedTag: String, colors: LosyashColors, onDismiss: () -> Unit, onSelect: (String) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val locales = remember {
+        Locale.getAvailableLocales().filter { it.language.isNotBlank() && it.language != "und" && it.country.isBlank() }
+            .distinctBy { it.language }.sortedBy { it.getDisplayName(it) }
+    }
+    val filtered = locales.filter { it.getDisplayName(it).contains(query, ignoreCase = true) || it.language.contains(query, ignoreCase = true) }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.card).padding(16.dp)) {
+            Text("Язык", color = colors.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            BasicTextField(query, { query = it }, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.secondaryCard).padding(12.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = colors.text, fontSize = 16.sp), decorationBox = { inner -> Box { if (query.isEmpty()) Text("Поиск языка", color = colors.secondaryText); inner() } })
+            Spacer(Modifier.height(8.dp))
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
+                items(filtered, key = { it.toLanguageTag() }) { locale ->
+                    Row(Modifier.fillMaxWidth().noRippleClickable { onSelect(locale.toLanguageTag()) }.padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(locale.getDisplayName(locale).replaceFirstChar { it.uppercase(locale) }, color = colors.text, modifier = Modifier.weight(1f), fontSize = 16.sp)
+                        if (locale.toLanguageTag() == selectedTag) LosyashGlyph("check", colors.blue, Modifier.size(20.dp))
+                    }
+                    Hairline(colors)
+                }
+            }
+        }
     }
 }

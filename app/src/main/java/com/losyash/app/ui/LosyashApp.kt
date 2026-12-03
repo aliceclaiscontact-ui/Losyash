@@ -422,29 +422,67 @@ fun Context.findActivity(): Activity? = when (this) {
 fun dateStamp(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
 @Composable
-fun WelcomeScreen(colors: LosyashColors, onStart: () -> Unit) {
+fun WelcomeScreen(
+    settings: AppSettings,
+    colors: LosyashColors,
+    onLanguage: (String) -> Unit,
+    onTheme: (String) -> Unit,
+    onCurrency: (String) -> Unit,
+    onStart: () -> Unit
+) {
+    var step by remember { mutableStateOf(0) }
+    var showLanguages by remember { mutableStateOf(false) }
+    val language = Locale.forLanguageTag(settings.languageTag)
+    val currencies = listOf("RUB", "USD", "EUR", "KZT", "BYN", "GBP")
     Column(
         modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            Modifier.size(190.dp)
-                .clip(RoundedCornerShape(46.dp))
-                .background(colors.card),
-            contentAlignment = Alignment.Center
-        ) {
-            LosyashGlyph("target", colors.blue, Modifier.size(112.dp))
+        if (step == 0) {
+            LosyashGlyph("globe", colors.blue, Modifier.size(64.dp))
+            Spacer(Modifier.height(24.dp))
+            Text("Выберите язык", color = colors.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(18.dp))
+            SecondaryButton(language.getDisplayName(language).replaceFirstChar { it.uppercase(language) }, colors, onClick = { showLanguages = true })
+            Spacer(Modifier.height(12.dp))
+            Text("Все доступные языки · native script", color = colors.secondaryText, fontSize = 13.sp)
+        } else if (step == 1) {
+            Box(Modifier.size(150.dp).clip(IosSquircle(38.dp)).background(colors.card), contentAlignment = Alignment.Center) {
+                LosyashGlyph("target", colors.blue, Modifier.size(88.dp))
+            }
+            Spacer(Modifier.height(30.dp))
+            Text("Добро пожаловать", color = colors.text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            Text("Твои цели. Твои накопления.", color = colors.text, fontSize = 23.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Text("Начнём с нескольких настроек.", color = colors.secondaryText, fontSize = 16.sp, textAlign = TextAlign.Center)
+        } else if (step == 2) {
+            Text("Внешний вид", color = colors.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(22.dp))
+            listOf("Светлая" to THEME_LIGHT, "Тёмная" to THEME_DARK, "Как в системе" to THEME_SYSTEM).forEach { (label, value) ->
+                SettingsChoice(label, if (value == THEME_LIGHT) "sun" else if (value == THEME_DARK) "moon" else "device", settings.theme == value, colors) { onTheme(value) }
+                Spacer(Modifier.height(7.dp))
+            }
+        } else {
+            Text("Основная валюта", color = colors.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(22.dp))
+            currencies.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { code -> CurrencyChip(code, settings.currency == code, colors) { onCurrency(code) } }
+                }
+                Spacer(Modifier.height(9.dp))
+            }
+            Caption("Курс автоматически не конвертируется.", colors)
         }
-        Spacer(Modifier.height(38.dp))
-        Text("Losyash", color = colors.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(14.dp))
-        Text("Твои цели. Твои накопления", color = colors.text, fontSize = 25.sp, lineHeight = 31.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(10.dp))
-        Text("Собирай деньги на то, что действительно важно", color = colors.secondaryText, fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(48.dp))
-        PrimaryButton("Начать", colors, onClick = onStart)
+        Spacer(Modifier.height(42.dp))
+        PrimaryButton(if (step == 3) "Начать" else "Продолжить", colors, onClick = { if (step == 3) onStart() else step++ })
+        if (step > 0) {
+            Spacer(Modifier.height(14.dp))
+            Text("Назад", color = colors.blue, fontSize = 16.sp, modifier = Modifier.noRippleClickable { step-- })
+        }
     }
+    if (showLanguages) LanguagePickerDialog(settings.languageTag, colors, onDismiss = { showLanguages = false }, onSelect = { onLanguage(it); showLanguages = false })
 }
 
 @Composable
