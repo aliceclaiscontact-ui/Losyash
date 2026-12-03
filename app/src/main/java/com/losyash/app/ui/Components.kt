@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -274,9 +275,10 @@ fun TinyTag(text: String, color: Color, modifier: Modifier = Modifier) {
         modifier = modifier
             .clip(CircleShape)
             .background(color.copy(alpha = 0.13f))
-            .padding(horizontal = 9.dp, vertical = 5.dp)
+            .widthIn(max = 168.dp)
+            .padding(horizontal = 8.dp, vertical = 5.dp)
     ) {
-        Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
