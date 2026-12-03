@@ -7,11 +7,16 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
@@ -173,6 +178,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
     var selectedGoalId by remember { mutableStateOf<Long?>(null) }
     var sheetRoute by remember { mutableStateOf<SheetRoute?>(null) }
     var deleteCandidate by remember { mutableStateOf<GoalEntity?>(null) }
+    BackHandler(enabled = selectedGoalId != null) { selectedGoalId = null }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
@@ -227,14 +233,22 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                             .statusBarsPadding()
                     ) {
                         AnimatedContent(
-                            targetState = selectedGoal,
+                            targetState = selectedGoal to tab,
                             modifier = Modifier.fillMaxSize().clipToBounds().background(colors.background),
                             transitionSpec = {
-                                fadeIn(animationSpec = tween(190)) togetherWith
-                                    fadeOut(animationSpec = tween(150))
+                                val push = spring<Float>(dampingRatio = 0.825f, stiffness = Spring.StiffnessMediumLow)
+                                when {
+                                    initialState.first == null && targetState.first != null ->
+                                        (slideInHorizontally(initialOffsetX = { it }, animationSpec = push) + fadeIn(tween(180))) togetherWith
+                                            (slideOutHorizontally(targetOffsetX = { -it / 3 }, animationSpec = push) + fadeOut(tween(160)))
+                                    initialState.first != null && targetState.first == null ->
+                                        (slideInHorizontally(initialOffsetX = { -it / 3 }, animationSpec = push) + fadeIn(tween(180))) togetherWith
+                                            (slideOutHorizontally(targetOffsetX = { it }, animationSpec = push) + fadeOut(tween(160)))
+                                    else -> fadeIn(tween(150)) togetherWith fadeOut(tween(120))
+                                }
                             },
                             label = "screen_transition"
-                        ) { goal ->
+                        ) { (goal, visibleTab) ->
                             if (goal != null) {
                                 GoalDetailScreen(
                                     goal = goal,
@@ -249,7 +263,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                                     onTransfer = { sheetRoute = SheetRoute.Money(MoneySheetKind.GoalTransfer(goal.id)) }
                                 )
                             } else {
-                                when (tab) {
+                                when (visibleTab) {
                                     MainTab.SAVINGS -> SavingsScreen(
                                         snapshot = uiState.snapshot,
                                         currency = settings.currency,
@@ -304,7 +318,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
                     sheetState = sheetState,
                     containerColor = colors.card,
                     contentColor = colors.text,
-                    shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+                    shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp),
                     tonalElevation = 0.dp,
                     dragHandle = {
                         Box(
@@ -437,7 +451,7 @@ fun BottomNavigation(tab: MainTab, onSelect: (MainTab) -> Unit, colors: LosyashC
     Column(Modifier.fillMaxWidth().background(colors.card).navigationBarsPadding()) {
         Hairline(colors)
         Row(
-            Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().height(49.dp).padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -449,16 +463,15 @@ fun BottomNavigation(tab: MainTab, onSelect: (MainTab) -> Unit, colors: LosyashC
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(
-                        imageVector = when (item) {
-                            MainTab.SAVINGS -> Icons.Outlined.AccountBalanceWallet
-                            MainTab.STATS -> Icons.Outlined.BarChart
-                            MainTab.HISTORY -> Icons.Outlined.History
-                            MainTab.SETTINGS -> Icons.Outlined.Settings
+                    LosyashGlyph(
+                        name = when (item) {
+                            MainTab.SAVINGS -> "wallet"
+                            MainTab.STATS -> "chart"
+                            MainTab.HISTORY -> "history"
+                            MainTab.SETTINGS -> "settings"
                         },
-                        contentDescription = item.label,
                         tint = tint,
-                        modifier = Modifier.size(23.dp)
+                        modifier = Modifier.size(25.dp)
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(item.label, color = tint, fontSize = 10.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
