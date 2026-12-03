@@ -337,19 +337,19 @@ fun OperationRow(
     onClick: () -> Unit = {}
 ) {
     val (icon, tint) = when (operation.kind) {
-        BALANCE_DEPOSIT -> Icons.Outlined.ArrowDownward to colors.green
-        GOAL_DEPOSIT -> Icons.Outlined.Savings to colors.green
-        GOAL_WITHDRAW_RETURN, GOAL_WITHDRAW_SPEND, BALANCE_EXPENSE -> Icons.Outlined.ArrowUpward to colors.red
-        GOAL_TRANSFER, GOAL_TRANSFER_IN -> Icons.Outlined.SwapHoriz to colors.blue
-        GOAL_DELETED -> Icons.Outlined.DeleteOutline to colors.orange
-        else -> Icons.Outlined.Paid to colors.secondaryText
+        BALANCE_DEPOSIT -> "down" to colors.green
+        GOAL_DEPOSIT -> "down" to colors.green
+        GOAL_WITHDRAW_RETURN, GOAL_WITHDRAW_SPEND, BALANCE_EXPENSE -> "up" to colors.red
+        GOAL_TRANSFER, GOAL_TRANSFER_IN -> "transfer" to colors.blue
+        GOAL_DELETED -> "trash" to colors.orange
+        else -> "money" to colors.secondaryText
     }
     Row(
         Modifier.fillMaxWidth().noRippleClickable(onClick).padding(horizontal = 15.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(34.dp).clip(CircleShape).background(tint.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
+            LosyashGlyph(icon, tint, Modifier.size(19.dp))
         }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
