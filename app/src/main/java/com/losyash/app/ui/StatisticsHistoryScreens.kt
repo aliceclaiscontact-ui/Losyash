@@ -276,7 +276,7 @@ fun HistoryScreen(operations: List<MoneyOperationEntity>, currency: String, colo
             item {
                 IosCard(colors) {
                     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🧾", fontSize = 42.sp)
+                        LosyashGlyph("history", colors.secondaryText, Modifier.size(56.dp))
                         Spacer(Modifier.height(9.dp))
                         Text("Операций пока нет", color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))
