@@ -113,7 +113,6 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 enum class MainTab(val label: String) {
     SAVINGS("Копилки"), STATS("Статистика"), HISTORY("История"), SETTINGS("Настройки")
@@ -207,7 +206,7 @@ fun LosyashApp(viewModel: MainViewModel, settings: AppSettings) {
         if (uri != null) runCatching {
             val source = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: error("Не удалось открыть изображение")
             val scale = minOf(1f, 1400f / maxOf(source.width, source.height).toFloat())
-            val bitmap = if (scale < 1f) BitmapFactory.createScaledBitmap(source, (source.width * scale).toInt(), (source.height * scale).toInt(), true) else source
+            val bitmap = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(source, (source.width * scale).toInt(), (source.height * scale).toInt(), true) else source
             ByteArrayOutputStream().use { output -> bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 84, output); Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP) }
         }.onSuccess { pickedPhotoBase64 = it }.onFailure { Toast.makeText(context, it.message ?: "Не удалось загрузить фото", Toast.LENGTH_LONG).show() }
     }
